@@ -1,4 +1,12 @@
-successfully downloaded text file (SHA: 78e5f3c2e3b59e3bce21dd188c48a10e914f464d)
+# skills
+
+Pack de **53 skills** pour Mistral Vibe (format Agent Skills), prêt à déployer.
+
+- `Vibe-Skills-Pack-2026-12-06.zip` — l'archive des skills (voir `MANIFEST.md` à l'intérieur du zip pour le détail des 53 skills)
+- `DEPLOIEMENT.md` — consignes de déploiement : import en ligne dans Vibe (Contexte → Skills → Importer) ou installation en local dans `~/.vibe/skills/`
+
+Récupération : `git pull`, puis suivre `DEPLOIEMENT.md`.
+
 ---
 
 ## Skills ajoutés individuellement (2026-12-06)
@@ -10,3 +18,5 @@ successfully downloaded text file (SHA: 78e5f3c2e3b59e3bce21dd188c48a10e914f464d
 
 - `PROCESSUS-CONVERSION.md` — pipeline de conversion des skills (Claude/archive → Vibe) : analyse, règles d'adaptation, validation, installation, pack.
 - `PROCESSUS-OPTIMISATION-TOKENS.md` — audit et optimisation des tokens (divulgation progressive, éclatement des gros SKILL.md en `references/`), résultats mesurés, checklist pour futurs skills.
+
+> Note : un pack optimisé `Vibe-Skills-Pack-2026-12-06-v2.zip` (corps de skills éclatés, −63 % de tokens à l'activation max) a été généré le 2026-12-06 ; à pousser ici pour remplacer la v1.
