@@ -1,53 +1,32 @@
-# skills
+# vibe-config
 
-Pack de **53 skills** pour Mistral Vibe (format Agent Skills), prêt à déployer.
+Dépôt privé de **TheSkell** = configuration **Mistral Vibe portable** (renommé depuis `skills` le 2026-12-08, car il contient désormais toute la config, pas seulement les skills).
 
-- `Vibe-Skills-Pack-2026-12-06.zip` — l'archive des skills (voir `MANIFEST.md` à l'intérieur du zip pour le détail des 53 skills)
-- `DEPLOIEMENT.md` — consignes de déploiement : import en ligne dans Vibe (Contexte → Skills → Importer) ou installation en local dans `~/.vibe/skills/`
-- `skills/` — les **55 skills extraits** : les 53 du pack + les 2 skills du registre en ligne ci-dessous, **retravaillés le 2026-12-08** (voir § « Rework 2026-12-08 »)
+Objectif : importer cette configuration sur n'importe quelle machine, la garder à jour depuis chaque machine, et pouvoir la réimporter à la demande.
 
-Récupération : `git pull`, puis suivre `DEPLOIEMENT.md`.
+## Contenu
 
----
+| Chemin | Rôle |
+|---|---|
+| `skills/` | **55 skills** (53 du pack + 2 du registre en ligne), version v3 « code mode » (rework 2026-12-08 : divulgation progressive + sections « Style de travail (code mode) ») — **source de vérité** |
+| `config.toml` | configuration Vibe (modèles, connecteurs, préférences) — chemins utilisateur templatés |
+| `hooks.toml` + `hooks/` | hooks utilisateur (ex. Token Optimization) — chemins templatés |
+| `skills-registry-cache/store/` | cache des skills du registre en ligne (importés tels quels, ne pas rééditer à la main) |
+| `ui_startup_config.json` | préférences UI (thème, modèle actif, agents…) |
+| `trusted_folders.toml` | dossiers de confiance |
+| `Vibe-Skills-Pack-2026-12-06.zip` | archive d'origine des 53 skills (v1, non reworkée) |
+| `DEPLOIEMENT.md`, `PROCESSUS-CONVERSION.md`, `PROCESSUS-OPTIMISATION-TOKENS.md` | processus (déploiement, conversion, optimisation tokens) |
+| `IMPORT.md` | **guide d'import / sync entre machines** |
+| `scripts/import-vibe-config.ps1` | importe ce dépôt dans `~/.vibe` sur la machine courante |
+| `scripts/sync-to-github.ps1` | pousse la config portable de `~/.vibe` vers ce dépôt |
 
-## Skills du registre en ligne (ajoutés individuellement le 2026-12-06)
+> Les chemins absolus de la machine d'origine sont remplacés par des placeholders
+> (`__USERPROFILE__`, `__USERPROFILE_ESC__`, `__USERPROFILE_FWD__`) ; ils sont réinjectés
+> au moment de l'import (voir `IMPORT.md`).
 
-- `skills/candidature-automation/` — campagne d'emails de candidature (TSSR, 3D modeling, générique tout métier), copié tel quel depuis le registre Vibe en ligne.
-- `skills/notion-conventions/` — conventions de mise en forme Notion de TheSkell, copié tel quel depuis le registre Vibe en ligne.
+## Utilisation rapide
 
-> Ces 2 skills du registre ne sont PAS retravaillés (copiés tels quels depuis le cache registre, ne pas les rééditer à la main).
-
-## Rework 2026-12-08 — « code mode » + optimisation tokens
-
-Les 53 skills du pack ont été retravaillés dans `skills/` pour réduire la consommation de tokens et
-adapter les skills au fonctionnement « code mode » (orchestration des appels outils via un seul
-programme `run_typescript` plutôt qu'un appel par outil) :
-
-- **Divulgation progressive** : tout `SKILL.md` > ~8 Ko éclaté — les sections longues (checklists,
-  exemples, tableaux de référence, commandes) déplacées telles quelles dans `references/<sujet>.md`,
-  corps réduit à l'essentiel (overview + workflow condensé + garde-fous de sécurité conservés en corps
-  + pointeurs vers les références). 65 fichiers `references/` ajoutés, aucun fichier support supprimé.
-- **Descriptions condensées** en purs déclencheurs de routing (≤ ~400 cars) quand elles dépassaient le seuil.
-- **Section « Style de travail (code mode) »** ajoutée dans les skills multi-outils : batcher les appels
-  indépendants dans UN seul `run_typescript` (`Promise.allSettled`), filtrer/agréguer dans le bac à sable,
-  ne renvoyer au contexte que le résultat compact, rediriger les grosses sorties vers des fichiers.
-
-**Résultats mesurés** (53 skills, `skills/` vs contenu du zip v1) :
-
-| métrique | v1 (zip) | v3 (rework) | delta |
-|---|---|---|---|
-| corps SKILL.md (total) | 514 889 o (~128 722 t) | 253 375 o (~63 344 t) | **−50,8 %** |
-| pire activation unitaire | skill-evals 34 645 o (~8 661 t) | docker-agent-deploy 8 526 o (~2 132 t) | **−75 %** |
-| descriptions (coût permanent, toujours en contexte) | 22 567 cars (~5 642 t) | 17 040 cars (~4 260 t) | **−24,5 %** |
-
-Validation : 53/53 frontmatter OK (name = dossier, clés autorisées, description 1–1024), 0 collision de
-noms, 0 référence cassée, 0 fichier supprimé, UTF-8 propre, aucun résidu interdit.
-
-**Rollback** : branche `backup/pre-code-mode-2026-12-08` = état du dépôt avant ce rework
-(commit `2bc1f5d`). Pour revenir en arrière : `git checkout backup/pre-code-mode-2026-12-08 -- .` ou
-recréer main à partir de cette branche.
-
-## Processus (pour futures mises à jour / futurs skills)
-
-- `PROCESSUS-CONVERSION.md` — pipeline de conversion des skills (Claude/archive → Vibe) : analyse, règles d'adaptation, validation, installation, pack.
-- `PROCESSUS-OPTIMISATION-TOKENS.md` — audit et optimisation des tokens (divulgation progressive, éclatement des gros SKILL.md en `references/`), résultats mesurés, checklist pour futurs skills. Mis à jour le 2026-12-08 avec le rework code mode.
+- **Importer sur une machine** : `git clone https://github.com/TheskellMalo/vibe-config.git` puis
+  `powershell -File scripts/import-vibe-config.ps1` (voir `IMPORT.md` pour le détail, y compris sans git).
+- **Synchroniser après des modifs locales** : `powershell -File scripts/sync-to-github.ps1` depuis le clone.
+- **Rollback skills** : branche `backup/pre-code-mode-2026-12-08` (état avant le rework code mode).
