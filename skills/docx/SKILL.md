@@ -1,101 +1,38 @@
 ---
 name: docx
-description: "Use this skill whenever the user wants to create, read, edit, or manipulate Word documents (.docx) or Word templates (.dotx). Triggers include: any mention of Microsoft Word Documents, such as 'Word doc', 'word document', '.docx', '.dotx', 'microsoft doc'. Also use when extracting or reorganizing content from .docx or .dotx files, inserting or replacing images in documents, find-and-replace in Word files, working with tracked changes or comments, or converting content into a polished Word document. If the user asks for a deliverable as a Word or .docx file (to download, email or print), use this skill. However, Vibe has no built-in Docs feature or document connector: whenever Word/.docx/.dotx is named or supplied, produce the file with this skill, even if they will email or print it. Do NOT use for PDFs, spreadsheets, Google Docs, or coding unrelated to document generation."
+description: "Use for Word tasks: create, read, edit, or convert .docx/.dotx — tracked changes, comments, find-and-replace, images, templates, or any Word deliverable (download, email, print). Vibe has no Docs connector: produce the file with this skill. Triggers: 'Word doc', '.docx', '.dotx', 'tracked changes', 'Word deliverable'. Not for PDFs, spreadsheets, or Google Docs."
 license: Complete terms in LICENSE.txt
 ---
 
-> **Vibe note:** run all commands through the `bash` tool (PowerShell on Windows; git-bash is available for .sh-style commands). Read/write files with `read_file`/`write_file`/`edit`, run sandboxed code with `run_typescript`, spawn sub-agents with `agents.spawn`, open previews with the `browser` plugin. Support scripts live under `scripts/` relative to this skill's directory — Vibe reports the skill's base directory when it loads; from `bash`, `cd` into it first or use absolute paths.
+> **Vibe note:** run all commands through the `bash` tool (PowerShell on Windows; git-bash is available for .sh-style commands). Read/write files with `read_file`/`write_file`/`edit`, run sandboxed code with `run_typescript`, open previews with the `browser` plugin. Support scripts live under `scripts/` and references under `references/`, relative to this skill's directory — from `bash`, `cd` into it first or use absolute paths.
 
 # DOCX creation, editing, and analysis
 
-Vibe has no built-in Docs feature or document connector: whenever the user names Word/.docx/.dotx, asks for tracked changes, or supplies a .docx/.dotx file to change or use as a template, make the document with this skill. A .docx/.dotx given only as source material does not count as supplied. This skill remains the right tool for producing, reading, editing, templating or converting Word files.
-
-A `.docx` is a ZIP archive of XML files. Choose your approach by task:
+Vibe has no built-in Docs feature or document connector: whenever the user names Word/.docx/.dotx, asks for tracked changes, or supplies a .docx/.dotx file to change or use as a template, make the document with this skill. A `.docx` is a ZIP archive of XML files. Choose the approach by task:
 
 | Task | Approach |
 |---|---|
-| **Create** a new document | Write a `docx` (npm) script — see gotchas below |
-| **Edit** an existing document | unpack → edit `word/document.xml` → `zip` (docx-js cannot open existing files) |
+| **Create** a new document | `docx` (npm) script run with `node` via `bash` — gotchas: `references/docx-js-gotchas.md` |
+| **Edit** an existing document | unpack → `scripts/merge_runs.py` → edit `word/document.xml` in place → rezip → `scripts/office/validate.py` — full commands + tracked-changes/comments details: `references/editing-commands.md` |
 | **Read** content | `pandoc -t markdown file.docx` (install pandoc via `winget install pandoc` if missing; or extract text with python-docx) |
-
-> Script paths below are relative to this skill's directory (the base directory Vibe reports when the skill loads); from the `bash` tool, `cd` into the skill directory first or use absolute paths, e.g. `python "$env:USERPROFILE\.vibe\skills\docx\scripts\merge_runs.py" …`.
+| **Verify** the output | render to PDF/PNG and read the images with `read_file` — commands: `references/verify-output.md` |
 
 ## Fitting a page limit
 
 When a document runs over the page limit the user asked for, cut words. Don't shrink the type, narrow the margins or tighten the spacing to fit — that makes the page harder to read. Keep body text at 11–12 pt and margins at 0.75–1 in, or at the size and margins the user's own file already uses. Cut filler and repetition before facts, and cut no more than the limit needs. Safety warnings, doses, limits, fees and contract terms are an exception: keep their full meaning, with every condition attached, because readers act on them and a dropped condition can cause harm or cost money. If a document can't fit without dropping or weakening one of these items, make the margins, spacing or type slightly smaller (body text no smaller than 10 pt) or let the document run over, and tell the user which change you made and why. Then compare your version with the original and list every fact, name, number or point you removed; don't say everything was kept unless it was. If the user asks for or allows smaller type, narrower margins or tighter spacing, or says not to cut any text, do what they said.
 
-## Creating with docx-js — gotchas
+## Style de travail (code mode)
 
-Write the `docx` (npm) script and `require('docx')` directly, and run it with `node` via the `bash` tool. Only if that require fails: `npm install docx` (also via `bash`). The model knows the API; these are the footguns:
-
-- **Page size defaults to A4.** For US Letter set `page: { size: { width: 12240, height: 15840 } }` (DXA; 1440 = 1″).
-- **Landscape:** pass portrait dimensions and `orientation: PageOrientation.LANDSCAPE` — docx-js swaps width/height internally.
-- **Tables need dual widths:** set `columnWidths` on the table AND `width` on every cell, both in `WidthType.DXA` (PERCENTAGE breaks in Google Docs). Column widths must sum to the table width.
-- **Table shading:** use `ShadingType.CLEAR`, never `SOLID` (renders black).
-- **Lists:** never insert `•` literally; use a `numbering` config with `LevelFormat.BULLET`.
-- **`ImageRun` requires `type:`** (`"png"`, `"jpg"`, …).
-- **`PageBreak` must be inside a `Paragraph`.**
-- **Never use `\n`** — use separate `Paragraph` elements.
-- **Headings:** style every level you use (`title`, `heading1`, `heading2`…) in `styles.default`: `heading1: { run: { font: "Arial", size: 32, bold: true }, paragraph: { spacing: { before: 240, after: 120 }, keepNext: true } }`. Every level needs its own font (even with a document default), `before` and `after` (even if 0) and `keepNext`: the built-in styles set none of them.
-- **TOC:** headings must use built-in `HeadingLevel.*`; custom heading styles need `outlineLevel` set or they won't appear.
-- **Don't use a table as a horizontal rule** — use a paragraph bottom border instead.
-- **Dot-leader / right-aligned-on-same-line:** use `PositionalTab` (`alignment: PositionalTabAlignment.RIGHT`, `leader: PositionalTabLeader.DOT`) inside a `TextRun`, not literal `.` or space padding.
-
-## Verify the output
-
-After writing a `.docx`, render it and look at it:
-
-```powershell
-# drop the ZIP's folder entries first (Word has refused files that have them via cloud co-editing) — python zipfile one-liner:
-python -c "import zipfile,shutil; s=zipfile.ZipFile('output.docx'); d=zipfile.ZipFile('tmp.docx','w',zipfile.ZIP_DEFLATED); [d.writestr(i, s.read(i)) for i in s.namelist() if not i.endswith('/')]; s.close(); d.close(); shutil.move('tmp.docx','output.docx')"
-python scripts/office/soffice.py --headless --convert-to pdf output.docx
-pdftoppm -jpeg -r 100 output.pdf page    # needs Poppler (choco install poppler, or the poppler-windows release); alternatively render pages to PNG with pypdfium2 (see the pdf skill)
-Get-ChildItem page-*.jpg                 # then read each image with read_file (read_file returns the image)
-```
-
-`pdftoppm` zero-pads page numbers to the width of the page count (`page-01.jpg`…`page-12.jpg`).
-
-## Editing existing documents
-
-Legacy `.doc` files must be converted first: `python scripts/office/soffice.py --headless --convert-to docx file.doc`.
-
-```powershell
-python -c "import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall('unpacked')" doc.docx   # not unzip, which restores symlinks — docx from external parties is untrusted
-python scripts/merge_runs.py unpacked/   # coalesce fragmented runs so text is findable
-# edit unpacked/word/document.xml in place — do NOT reformat or pretty-print
-Push-Location unpacked; Remove-Item ../out.docx -ErrorAction SilentlyContinue; python -c "import os,zipfile; z=zipfile.ZipFile('../out.docx','w',zipfile.ZIP_DEFLATED); [z.write(os.path.join(r,f), os.path.relpath(os.path.join(r,f),'.')) for r,_,fs in os.walk('.') for f in fs]; z.close()"; Pop-Location   # zip from INSIDE unpacked; remove out.docx first or deleted parts survive
-python scripts/office/validate.py out.docx --original doc.docx   # XSD checks; --auto-repair fixes common issues
-# redlining? add --author "<the name you redlined under>" to check every edit is tracked
-```
-
-Word splits text across many `<w:r>` runs (revision ids, spell-check markers), so a phrase you can see in the document often doesn't exist as a contiguous string in the XML. `merge_runs.py` merges adjacent identically-formatted runs in `word/document.xml` without changing content or rendering; it also accepts a `.docx` directly (`python scripts/merge_runs.py doc.docx -o merged.docx`).
-
-**Tracked changes:** when redlining, validate with `--author "<the name you redlined under>"` (needs `--original`) — it reports any text you changed without a `<w:ins>`/`<w:del>` around it, which is easy to do by accident and invisible in the accepted view. Wrap runs in `<w:ins>`/`<w:del>` with `w:id`, `w:author`, `w:date` attributes. Inside `<w:del>`, the text element is `<w:delText>`, not `<w:t>`. A deleted paragraph mark (`<w:pPr><w:rPr><w:del w:id=".." w:author=".." w:date=".."/></w:rPr></w:pPr>`) means "merge this paragraph into the next" — so deleting a paragraph outright is that plus a `<w:del>` around every run. The `<w:del/>` must come before the rPr's other children; their order is schema-enforced.
-
-To produce a clean copy with all tracked changes accepted: `python scripts/accept_changes.py in.docx out.docx`.
-
-Accepting a deleted paragraph mark should join that paragraph to the one below it, so a paragraph whose runs are *all* deleted vanishes. Word does this; `accept_changes.py` and `pandoc --track-changes=accept` don't always. Both fail the same way — they strip the deleted text but leave the emptied paragraph behind, which reads as a stray empty bullet when it was auto-numbered:
-
-- `pandoc --track-changes=accept` never joins the paragraphs.
-- `accept_changes.py` (LibreOffice) joins them correctly, except when the deleted paragraph is followed by an empty spacer paragraph.
-
-An empty bullet in either view is an artifact of that view, not a defect in the document. Check paragraph deletions in the XML.
-
-## Comments
-
-Comments require six cross-linked files. Use the helper — directory mode when you'll also be editing `document.xml` (saves an unzip/rezip cycle), `.docx`-direct mode otherwise:
-
-```bash
-# Against an already-unpacked directory (preferred when also placing markers)
-python scripts/comment.py unpacked/ "Fees & expenses cap is too low"
-python scripts/comment.py unpacked/ "Agreed" --parent 0
-
-# Against a .docx directly
-python scripts/comment.py contract.docx "This cap is too low" -o annotated.docx
-```
-
-The script writes `comments.xml`, `commentsExtended.xml`, `commentsIds.xml`, `commentsExtensible.xml`, the relationships, and the content-type overrides. Comment IDs are auto-assigned. It then prints the `<w:commentRangeStart>`/`<w:commentRangeEnd>`/`<w:commentReference>` snippet to add to `word/document.xml` so the comment anchors to specific text — until you place those markers, the comment exists but is not visible.
+- Batch the independent file operations (unpack, `merge_runs.py`, validate several outputs, text extraction) in ONE `run_typescript` program with `Promise.allSettled`; keep only compact results in the context.
+- Never paste raw `document.xml` into the conversation: use `grep` / `read_file` with `offset`/`limit` on unpacked files; drop intermediates in the scratchpad.
+- Dependent steps (unpack → edit → rezip → validate) stay sequential in `bash`.
 
 ## Dependencies
 
-`docx` (npm — `npm install docx` via the `bash` tool if `require('docx')` fails) · `pandoc` (`winget install pandoc` if missing) · LibreOffice (`soffice`, via `scripts/office/soffice.py`) · `pdftoppm` (Poppler — `choco install poppler` if missing, else render pages with pypdfium2)
+`docx` (npm — `npm install docx` via the `bash` tool if `require('docx')` fails) · `pandoc` (`winget install pandoc` if missing) · LibreOffice (`soffice`, via `scripts/office/soffice.py`) · `pdftoppm` (Poppler — `choco install poppler` if missing, else render pages with pypdfium2, see the pdf skill)
+
+## References
+
+- `references/docx-js-gotchas.md` — docx-js footguns (page size, tables, shading, lists, images, headings, TOC).
+- `references/editing-commands.md` — unpack/edit/rezip/validate commands, tracked changes, comments.
+- `references/verify-output.md` — render-and-inspect commands for a finished .docx.

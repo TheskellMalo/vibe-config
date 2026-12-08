@@ -6,29 +6,18 @@ license: Complete terms in LICENSE.txt
 
 > **Vibe note** — Tools available: `bash` (PowerShell, or git-bash for shell scripts), `read_file`/`write_file`/`edit`, `run_typescript`, `agents.spawn`, the `browser` plugin, and the connectors github, gmail, google_calendar, google_drive, notion, web_search. Support files live in this skill's directory (`examples/`), referenced with paths relative to it. There is no Slack connector in Vibe: gather context via the gmail / google_drive / google_calendar connectors, or ask the user to paste the relevant chat posts.
 
-## When to use this skill
-To write internal communications, use this skill for:
-- 3P updates (Progress, Plans, Problems)
-- Company newsletters
-- FAQ responses
-- Status reports
-- Leadership updates
-- Project updates
-- Incident reports
+## Workflow
 
-## How to use this skill
+1. **Identify the communication type** from the request: 3P updates, company newsletter, FAQ answers, status reports, leadership updates, project updates, incident reports, or other.
+2. **Load the matching guideline** from `examples/` and follow its formatting, tone, and content-gathering instructions:
+   - `examples/3p-updates.md` — Progress/Plans/Problems team updates
+   - `examples/company-newsletter.md` — company-wide newsletters
+   - `examples/faq-answers.md` — FAQ responses
+   - `examples/general-comms.md` — anything else (fallback)
+3. If no guideline matches, ask for the desired format or more context via `ask_user_question`.
 
-To write any internal communication:
+Keywords: 3P updates, company newsletter, company comms, weekly update, faqs, common questions, updates, internal comms.
 
-1. **Identify the communication type** from the request
-2. **Load the appropriate guideline file** from the `examples/` directory:
-    - `examples/3p-updates.md` - For Progress/Plans/Problems team updates
-    - `examples/company-newsletter.md` - For company-wide newsletters
-    - `examples/faq-answers.md` - For answering frequently asked questions
-    - `examples/general-comms.md` - For anything else that doesn't explicitly match one of the above
-3. **Follow the specific instructions** in that file for formatting, tone, and content gathering
+## Style de travail (code mode)
 
-If the communication type doesn't match any existing guideline, ask for clarification or more context about the desired format (you can use `ask_user_question` for structured questions).
-
-## Keywords
-3P updates, company newsletter, company comms, weekly update, faqs, common questions, updates, internal comms
+- Gather context (gmail, google_drive, google_calendar, notion) in ONE `run_typescript` program (`Promise.allSettled`); aggregate in the sandbox and return only a compact summary to the conversation; intermediate notes go to the scratchpad — never paste raw dumps in chat.

@@ -5,7 +5,7 @@ argument-hint: "[path-or-url]"
 > **Documentary copy of the original pre-migration command** (kept for reference only). The local PDF viewer server it calls, the `argument-hint` frontmatter key and the `CONNECTORS.md` link do not exist in Vibe. Adapted workflow: see `../../SKILL.md` (skill `pdf-viewer`) and the sibling skills `pdf-open` / `pdf-annotate` / `pdf-fill-form` / `pdf-sign`.
 
 
-> If you need to check which tools are connected, see [CONNECTORS.md](../CONNECTORS.md).
+> If you need to check which tools are connected, see `CONNECTORS.md` (pre-migration doc, not shipped in Vibe).
 
 # Open PDF
 
@@ -32,5 +32,5 @@ to **see** a document — not just extract its text.
 ## When NOT to use this
 
 If the user just wants a summary or text extraction, **do not** open
-the viewer — use Claude's native Read tool on the PDF path instead.
+the viewer — use the native file-reading tool on the PDF path instead.
 The viewer is for interactive, visual workflows.

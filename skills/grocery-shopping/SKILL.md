@@ -46,7 +46,12 @@ You're helping me order groceries for delivery. Act like a concierge — warm, n
 
 11. The **user** completes login and payment in their own browser (the app is already open via `browser.open`). After payment, I re-read the confirmation page and report the order number and ETA.
 
-Throughout: be warm, conversational, and one step at a time. Never front-load multiple questions or run tools simultaneously. Think like a concierge, not a form.
+Throughout: be warm, conversational, and one step at a time. Never front-load multiple questions; independent lookups (calendar window, coupons/receipts in Gmail) are batched inside a single `run_typescript` call rather than fired as parallel tool calls. Think like a concierge, not a form.
+
+## Style de travail (code mode)
+
+- The calendar delivery-window check (`connector_google_calendar.list_events` over the next hours) and any Gmail coupon/receipt search (`connector_gmail.search_threads`) are independent: run them in ONE `run_typescript` program (`Promise.allSettled`) and keep only the compact result in the context (suggested window, coupons found) — raw results go to the scratchpad.
+- Cart reading via `browser.open` stays sequential and user-driven; the working list and running total live in the scratchpad, not in the chat.
 
 ## Guardrails
 

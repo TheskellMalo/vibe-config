@@ -1,6 +1,6 @@
 ---
 name: docker-agent-run
-description: Use this skill when running a Docker Agent with `docker agent run`, choosing a safety/approval mode, using the `--sandbox` isolation flag, setting up aliases, or troubleshooting a run (missing credentials, worktrees). Even if the user just says they want to "run my agent", "make my agent auto-approve tool calls", "run this agent safely", or "why can't my agent see my API key", this skill applies. Covers `--safety` (strict/balanced/restricted/autonomous), `--yolo`, `--sandbox` and its network allowlist, `--worktree`, `docker agent alias`, and `docker agent doctor`.
+description: Use when running a Docker Agent with `docker agent run` — e.g. "run my agent", "make my agent auto-approve tool calls", "run this agent safely", "why can't my agent see my API key". Covers `--safety` (strict/balanced/restricted/autonomous), `--yolo`, `--sandbox` + network allowlist, `--worktree`, `docker agent alias`, `docker agent doctor`.
 license: Apache-2.0
 ---
 
@@ -11,142 +11,26 @@ license: Apache-2.0
 # Docker Agent: Running and Operating Agents
 
 ## Overview
-This skill owns the operational side of Docker Agent: invoking `docker agent
-run` against a local config, an alias, or a registry reference; choosing how
-much autonomy the agent gets over tool calls; isolating it in a sandbox VM;
-and diagnosing why a run fails. It assumes the `agent.yaml` already exists —
-see Related skills for authoring it.
+Operational side of Docker Agent: invoking `docker agent run` against a local config, alias, or registry reference; choosing tool-call autonomy (`--safety`/`--yolo`); isolating in a sandbox VM (`--sandbox`); aliases, worktrees, and diagnosing failures (`docker agent doctor`). Assumes `agent.yaml` exists — see `docker-agent-config`.
 
-## When to use this skill
-Activate this skill when:
-- The user wants to run an agent interactively or headlessly (`--exec`).
-- The user is choosing or debugging `--safety`, `--yolo`, or approval behavior for tool calls.
-- The user wants to isolate an agent's shell/filesystem access with `--sandbox`, or hit a sandbox network-policy error.
-- The user wants a reusable shortcut (`docker agent alias`), a scoped git worktree (`--worktree`), or is debugging credentials/model availability (`docker agent doctor`).
+## When to use / not use
+- Use for interactive/headless (`--exec`) runs, safety/approval choice, `--sandbox` isolation and its network policy, `docker agent alias`, `--worktree`, `docker agent doctor`.
+- Not for: standalone `sbx run/create/...` (`docker-sandboxes-lifecycle`), `sbx policy`/`sbx secret` (`docker-sandboxes-network-credentials`), authoring `agent.yaml` (`docker-agent-config`), serving/sharing/eval (`docker-agent-deploy`). If the CLI is unclear, establish whether the user means Docker Agent or standalone `sbx` first.
 
-## Do not use this skill when
-Do not use this skill when:
-- The task uses standalone `sbx run/create/stop/rm` rather than
-  `docker agent run --sandbox` — use `docker-sandboxes-lifecycle`.
-- The task is standalone `sbx policy` or `sbx secret` configuration — use
-  `docker-sandboxes-network-credentials`. Establish which CLI is in use
-  before recommending commands when the request only says "my sandbox".
-- The task is writing or editing the `agent.yaml` itself (models, toolsets, sub_agents) — use `docker-agent-config`.
-- The task is exposing an agent as a server (`serve`), sharing it via a registry (`share`), or evaluating it (evaluation sessions, `--baseline` regression gates) — use `docker-agent-deploy`.
+## Core guidance (condensed — details: `references/run-workflows.md`, `references/safety-and-sandbox.md`)
+- **Safety modes:** `strict` (ask every call), `balanced` (auto-approve safe, ask rest), `restricted` (auto-approve safe, **deny** rest — for unattended/CI), `autonomous`/`--yolo` (approve all). **Never default an unattended run (cron, CI, server endpoint) to `autonomous`/`--yolo`** — use `restricted` so an unexpected tool call fails closed; reserve `autonomous` for sandboxed/trusted interactive sessions. Bake a default into an alias; explicit CLI flags override the alias.
+- **Sandbox:** `--sandbox` runs the agent in an `sbx` microVM; the network proxy is **default-deny** (provider, `models.dev`, inferred hosts only) — add permanent entries with `docker agent sandbox allow <host>`; a local stdio MCP server runs as a **host process outside the VM** (trusted integration). Prefer `runtime: {sandbox: true}` in `agent.yaml`; sandboxes persist across runs.
+- **Aliases/worktrees:** `docker agent alias add NAME REF [--safety ...]`; local discovery order is `docker-agent.yaml`/`.yml`/`.hcl` then the `default` alias. `--worktree` (`-w`) isolates edits in a fresh git worktree (interactive clean worktrees auto-remove; `--exec` never auto-cleans); not combinable with `--remote`/`--sandbox`; resume with `--session -1`.
+- **Troubleshooting:** run `docker agent doctor ./agent.yaml` before touching the YAML (credentials/model); a plan-only agent is missing a toolset (→ `docker-agent-config`); `403 Blocked by network policy` in a sandbox → allowlist the host.
 
-## Core guidance
-
-### Safety modes
-- `docker agent run` supports four `--safety` modes; choose the least
-  permissive one that still lets the task finish:
-  - `strict` — ask for approval before every tool call.
-  - `balanced` — auto-approve calls classified as safe, ask for the rest.
-  - `restricted` — auto-approve safe calls, **deny** the rest outright. Use
-    for unattended/CI runs where no human can answer a prompt.
-  - `autonomous` — approve everything automatically. Equivalent to `--yolo`.
-- Never default an unattended run (cron, CI, a server endpoint) to
-  `autonomous`/`--yolo`. Use `restricted` for unattended runs so an
-  unexpected tool call fails closed instead of running unreviewed; reserve
-  `autonomous`/`--yolo` for a sandboxed or fully trusted interactive session.
-  ```bash
-  # CI-safe: unreviewed tool calls are denied, not silently approved.
-  docker agent run --exec --safety restricted ./agent.yaml "Triage the failing test"
-  ```
-- Bake a safety default into an alias so callers don't have to remember it,
-  and note that an explicit CLI `--safety`/`--yolo` on `docker agent run`
-  still overrides the alias:
-  ```bash
-  docker agent alias add safe-coder myorg/coder --safety balanced
-  ```
-
-### Sandbox isolation
-- `--sandbox` runs the agent inside an isolated microVM managed by the `sbx`
-  CLI (a separate prerequisite — install and configure it first). All shell,
-  filesystem, and process activity started by built-in toolsets happens
-  inside the VM; only the working directory (and, unless `--no-kit`, a
-  staged "kit" of skills/prompt files) is mounted in. **Exception:** a local
-  stdio MCP server declared on the agent runs as a host process **outside**
-  the sandbox VM — treat any such MCP server as a trusted host integration,
-  not a sandboxed one.
-  ```bash
-  docker agent run --sandbox ./agent.yaml
-  ```
-- The sandbox network proxy is **default-deny**: only the model provider,
-  `models.dev`, and hosts the toolset resolver can infer are open. A custom
-  MCP server or third-party API often needs an explicit allowlist entry —
-  add it permanently rather than re-discovering it every run:
-  ```bash
-  docker agent sandbox allow api.example.com
-  docker agent sandbox list
-  docker agent sandbox deny api.example.com
-  ```
-- Prefer baking `runtime: {sandbox: true}` into the agent's own `agent.yaml`
-  over remembering `--sandbox` on every invocation of that agent; an
-  explicit `--sandbox=false` on the CLI still overrides the config default
-  for a single debug run.
-- Sandboxes persist and are reused across runs from the same workspace —
-  they are not torn down when the session ends. Don't expect a clean VM on
-  every run; if you need one, change the mount set (e.g. a new kit) to force
-  recreation.
-
-### Aliases and default agent
-- Register a shortcut once, then run it by name instead of a path:
-  ```bash
-  docker agent alias add code myorg/notion-expert
-  docker agent run code
-  ```
-- For a local run with no agent argument, `docker agent run` discovers
-  `docker-agent.yaml`, then `docker-agent.yml`, then `docker-agent.hcl` in
-  the current directory (first match wins). Only if none exists does it
-  resolve the `default` alias, falling back to the built-in default agent.
-  The `agent.yaml` examples in these skills pass a filename explicitly;
-  `agent.yaml` is not an auto-discovery name.
-- Set the fallback for directories without a project config with a
-  `default` alias. To select it even when a project config exists, pass
-  `default` explicitly:
-  ```bash
-  docker agent alias add default ./my-agent.yaml
-  docker agent run default
-  ```
-- CLI flags on `docker agent run <alias>` always override the alias's own
-  stored options (e.g. `docker agent run yolo-coder --yolo=false`).
-
-### Worktrees
-- Use `--worktree` (`-w`) to isolate an agent's file edits from your current
-  checkout — it runs the agent inside a fresh git worktree. For an
-  **interactive** session, a clean worktree (no uncommitted changes,
-  untracked files, or new commits) is removed automatically when the
-  session ends; one with work prompts you to keep or remove. A **headless**
-  run (`--exec`) never auto-cleans its worktree, regardless of state — it is
-  left in place for inspection:
-  ```bash
-  docker agent run ./agent.yaml --worktree=auth-refactor --worktree-base origin/main
-  ```
-- `--worktree` cannot be combined with `--remote` or `--sandbox`. To resume a
-  worktree run, pass `--session -1` (or the session id) — do not re-pass
-  `--worktree`, which fails because the worktree already exists.
-
-### Troubleshooting
-- "No model is currently available" or "model ... is not pulled" means the
-  agent's provider has no usable credential, or (for `dmr/`) the model
-  hasn't been pulled. Run `docker agent doctor ./agent.yaml` first — it
-  reports the resolved model/provider and whether credentials were found —
-  before touching the YAML. If credentials are missing, export the provider's
-  API key; if a DMR model is missing, run `docker model pull <model>`. Rerun
-  `doctor` before retrying the task.
-- An agent that only *describes* a plan instead of executing it is usually
-  missing the tool it needs (add `type: shell` or `type: todo` in
-  `agent.yaml`), not a model failure — hand this back to `docker-agent-config`.
-- A `403 Blocked by network policy` error inside a sandbox run means the
-  destination isn't allowlisted; use `docker agent sandbox allow <host>`.
+## Style de travail (code mode)
+Shell mono-commande via `bash`. Quand plusieurs commandes Docker indépendantes s'enchaînent (`docker agent doctor`, `docker model list`, `sbx ls`...), orchestre-les dans UN SEUL programme `run_typescript` via `tools.file_system.bash` + `Promise.allSettled`, filtre/agrège dans le bac à sable et ne remonte que le résultat compact ; sorties longues (logs de run) vers le scratchpad, relues par `read_file` avec offset/limit.
 
 ## Related skills
-- For standalone `sbx` lifecycle commands, use `docker-sandboxes-lifecycle`.
-- For standalone `sbx policy` and `sbx secret`, use `docker-sandboxes-network-credentials`.
-- For writing or changing the underlying `agent.yaml` (models, toolsets, sub_agents), use `docker-agent-config`.
-- For serving, sharing, or evaluating the agent, use `docker-agent-deploy`.
+- Standalone `sbx` lifecycle: `docker-sandboxes-lifecycle`. `sbx policy`/`sbx secret`: `docker-sandboxes-network-credentials`. Authoring `agent.yaml`: `docker-agent-config`. Serving/sharing/eval: `docker-agent-deploy`.
 
 ## References
+- `references/run-workflows.md` — full safety-mode, sandbox, alias, worktree, and troubleshooting workflows (moved verbatim).
 - `references/safety-and-sandbox.md` — full safety-mode/flag interaction table and sandbox trust-boundary details.
 - `references/sources.md` — provenance of every rule in this skill.
 

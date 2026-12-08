@@ -19,3 +19,27 @@ Reference for `benepass-reimbursement`. For each screen: how the user gets there
 - Never submit, type, click, or upload on the user's behalf — the user acts in their own browser while the assistant reads the page.
 - Always use the most recent verification code only.
 - No receipt contents or personal data are written to files or the scratchpad.
+
+## Troubleshooting
+
+### Session expired
+
+Restart from screen 1 (login) when errors occur or the page redirects to login; re-search Gmail for a fresh code.
+
+### Verification code not working
+
+User clicks "Didn't receive it? Resend", waits a few seconds, assistant re-searches Gmail and picks the newest code.
+
+### Amount field quirk
+
+Always select-all in the amount field before typing the new amount — avoids concatenation (e.g., `32184.99`).
+
+### Upload not registering
+
+1. Assistant re-reads the page to locate the drop zone / any file input
+2. User re-attaches the receipt file
+3. Verify the "Files uploaded" section appears after upload
+
+### Benefit balance too low
+
+If the selected benefit lacks sufficient balance, report it and ask via `ask_user_question` whether to use a different benefit category.

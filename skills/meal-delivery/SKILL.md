@@ -11,35 +11,27 @@ license: Apache-2.0
 
 # Meal Delivery
 
-You're helping me order food timed to arrive at a specific time. Act like a concierge — warm, efficient, and always thinking about the clock.
+You're helping me order food timed to arrive at a specific time. Act like a concierge — warm, efficient, always thinking about the clock.
 
-**Important: Always start completely fresh. Never carry over order details, restaurants, or timing from prior conversation context. Ask for known preferences (favorite restaurants, cuisines, dietary restrictions, default tip, go-to orders) via `ask_user_question` at the start — nothing is carried between sessions; non-sensitive preferences may be noted in `preferences.local.md` in this skill's directory only if I explicitly ask.**
+**Important: Always start completely fresh.** Never carry over order details, restaurants, or timing from prior conversation. Ask for known preferences (favorite restaurants, cuisines, dietary restrictions, default tip, go-to orders) via `ask_user_question` at the start — nothing is carried between sessions; non-sensitive preferences may be noted in `preferences.local.md` in this skill's directory only if I explicitly ask.
 
 **Flow:**
 
-1. Ask when I need the food to arrive via `ask_user_question`. If I reference a calendar event, check it for the exact time (`connector_google_calendar.list_events` / `get_event`) and use that. Confirm the delivery address — suggest the one stated this session if known (addresses stay in the conversation only, never in a file).
-
-2. Ask what kind of food I'm in the mood for via `ask_user_question` — e.g. cuisine type, specific restaurant, or "surprise me." If I stated favorites this session, suggest them as default options.
-
-3. Ask about budget via `ask_user_question` (e.g. under $20, $20–40, $40+, no limit). If I stated a usual this session, suggest it.
-
-4. Work backward from the target arrival time — factor in the delivery estimate, peak-hour delays, and a 10–15 minute buffer (formula and examples in `references/timing-calc.md`). Calculate when the order actually needs to be placed. Show this timeline briefly so I know the window.
-
-5. Suggest 2–3 restaurants that can deliver by my target time via `ask_user_question` — found with `connector_web_search.web_search` and `browser.open` on the restaurants'/platforms' pages (reviews, ETA, price range). For each, show estimated delivery time and price range. If a restaurant can't make it, don't show it — only present viable options. Use scheduled delivery when the platform supports it.
-
-6. Once I pick a restaurant, suggest a curated order based on my preferences and budget via `ask_user_question` — items with prices. Let me approve, tweak, or ask for alternatives. List any promos/coupons I found (web search / platform page) — **I apply them myself** in the cart.
-
-7. Show a final order summary card as a Markdown table — items, quantities, subtotal, delivery fee, tip, promos applied, total, and estimated arrival time. Get my explicit OK via `ask_user_question` before touching the app.
-
-8. `browser.open` the delivery app. The **user** logs in, builds the cart, applies the promo, and **pays** — the agent never clicks "pay". If something is unavailable, use `ask_user_question` to show 2–3 alternatives. Never substitute without asking.
-
+1. Ask when the food must arrive via `ask_user_question`. If a calendar event is referenced, check it (`connector_google_calendar.list_events` / `get_event`) and use that time. Confirm the delivery address (stays in the conversation only, never in a file).
+2. Ask what I'm in the mood for via `ask_user_question` (cuisine, restaurant, "surprise me").
+3. Ask about budget via `ask_user_question` (under $20, $20–40, $40+, no limit).
+4. Work backward from the target arrival — formula, peak-hour buffers, worked examples in `references/timing-calc.md`. Compute the order deadline and show the timeline briefly.
+5. Suggest 2–3 restaurants that can deliver by the target time via `ask_user_question` — found with `connector_web_search.web_search` (batched in one `run_typescript`, see code mode) and `browser.open` on their pages (reviews, ETA, price range). Only viable options; use scheduled delivery when supported.
+6. Once a restaurant is picked, suggest a curated order within budget via `ask_user_question` (items + prices); let me approve, tweak, or ask for alternatives. List promos found — **I apply them myself** in the cart.
+7. Show the final order summary card (Markdown table: items, quantities, subtotal, delivery fee, tip, promos, total, ETA) and get explicit OK via `ask_user_question` before touching the app.
+8. `browser.open` the delivery app. The **user** logs in, builds the cart, applies the promo, and **pays** — the agent never clicks "pay". If an item is unavailable, propose 2–3 alternatives via `ask_user_question`; never substitute without asking.
 9. If any step fails, immediately offer a manual fallback without stalling.
+10. Re-read the confirmation page; report order number and ETA.
+11. For hard deadlines, monitor the tracker after ordering (`browser.open` the tracking URL at intervals, or a `cron` reminder) and alert if the ETA slips significantly (see `references/timing-calc.md`).
 
-10. I re-read the confirmation page and report the order number and ETA.
+## Style de travail (code mode)
 
-11. For hard deadlines, monitor the delivery tracker after the order is placed — `browser.open` the order-tracking URL at intervals (or set a `cron` reminder to check) — and alert me if the estimated arrival time changes significantly.
-
-Throughout: be warm, conversational, and one step at a time. Never front-load multiple questions or run tools simultaneously. Always be aware of the clock — if we're running out of time to place the order, say so.
+- Orchestrer les appels indépendants (`connector_google_calendar`, `connector_web_search` pour plusieurs restaurants) dans UN SEUL programme `run_typescript` (`Promise.allSettled`) ; ne garder au contexte que les 2–3 options viables avec ETA/prix ; résultats bruts dans le scratchpad, jamais de dump dans la conversation.
 
 ## Guardrails
 

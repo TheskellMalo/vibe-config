@@ -73,3 +73,7 @@ To access Anthropic's official brand identity and style resources, use this skil
 - Uses RGB color values for precise brand matching
 - Applied via python-pptx's RGBColor class
 - Maintains color fidelity across different systems
+
+## Style de travail (code mode)
+
+Mono-tâche : générer le script de styling (python-pptx / pip via `bash`) et ne retourner que le résultat compact (fichier produit, couleurs appliquées) — aucun dump intermédiaire dans la conversation.

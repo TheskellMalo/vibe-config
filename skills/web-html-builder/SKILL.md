@@ -17,6 +17,11 @@ To build powerful frontend web apps as a single HTML file, follow these steps:
 
 **Stack**: React 18 + TypeScript + Vite + Parcel (bundling) + Tailwind CSS + shadcn/ui
 
+## Style de travail (code mode)
+
+- The init → develop → bundle steps are sequential (each depends on the previous), so run them one `bash` at a time; but batch the independent reads (`read_file` of generated sources) and the final `browser.open` + any `web_search` lookups together in one block.
+- Do edits with `edit` on exact strings already read; keep large generated files on disk and grep/`read_file` with `offset`/`limit` instead of re-reading whole files. Return only the absolute path of `bundle.html` to the user.
+
 ## Design & Style Guidelines
 
 VERY IMPORTANT: To avoid what is often referred to as "AI slop", avoid using excessive centered layouts, purple gradients, uniform rounded corners, and Inter font.

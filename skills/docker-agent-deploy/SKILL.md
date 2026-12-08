@@ -1,6 +1,6 @@
 ---
 name: docker-agent-deploy
-description: Use this skill when exposing a Docker Agent as a server (MCP, HTTP API, A2A, ACP, or OpenAI-compatible chat), distributing an agent via an OCI registry with `docker agent share`, or measuring agent quality with `docker agent eval`. Even if the user just says they want to "turn my agent into an MCP server", "let Claude Desktop use my agent", "publish my agent to Docker Hub", "push my agent like an image", or "test my agent in CI", this skill applies. Covers `serve mcp/api/a2a/acp/chat` listen addresses and auth flags, `share push/pull`, eval session JSON format, scoring metrics, and the `--baseline` regression gate.
+description: Use when exposing a Docker Agent as a server (`docker agent serve mcp/api/a2a/acp/chat` — listen addresses and auth flags), distributing it via an OCI registry (`docker agent share push/pull`), or measuring quality with `docker agent eval` (session JSON, scoring, `--baseline` gate) — e.g. "turn my agent into an MCP server", "publish my agent to Docker Hub", "test my agent in CI".
 license: Apache-2.0
 ---
 
@@ -120,6 +120,9 @@ Do not use this skill when:
   traffic. If a rollout must be rolled back, restore the prior config and
   safety flag; never restore an unauthenticated listener as a rollback
   shortcut.
+
+## Style de travail (code mode)
+Shell mono-commande via `bash`. Quand une vérification enchaîne plusieurs commandes Docker indépendantes (`docker agent serve/eval/share`, `docker images`, `docker inspect`), orchestre-les dans UN SEUL programme `run_typescript` via `tools.file_system.bash` + `Promise.allSettled`, agrège/filtre dans le bac à sable et ne remonte au contexte que le résultat compact ; sors les longues sorties (evals, logs) vers le scratchpad et relis-les par `read_file` avec offset/limit.
 
 ## Related skills
 - For writing or changing the underlying `agent.yaml`, use `docker-agent-config`.

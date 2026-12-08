@@ -95,6 +95,9 @@ When a project needs a database (Postgres, MySQL, MongoDB), cache (Redis, Memcac
 - Place `compose.yaml` at the project root.
 - Place `.dockerignore` at the project root, next to the `Dockerfile`.
 
+## Style de travail (code mode)
+Shell mono-commande via `bash`. Pour la vérification du scaffold (existence des fichiers + `docker compose config --quiet` + `docker build`), orchestre les commandes indépendantes dans UN SEUL programme `run_typescript` via `tools.file_system.bash` + `Promise.allSettled`, agrège les résultats dans le bac à sable et ne remonte que le résumé compact ; sorties longues (build logs) vers le scratchpad, relues par `read_file` avec offset/limit.
+
 ## Related skills
 
 - For Dockerfile optimization, cache strategy, non-root execution, and image hardening, use `docker-build-strategies`.

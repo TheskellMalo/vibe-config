@@ -1,6 +1,6 @@
 ---
 name: call-to-book
-description: Load when the user wants to book an appointment, reservation, or service slot. Prepares the booking via the business's online portal or an email draft; when phone is the only path, produces a ready-to-read call script (with AI-identity disclosure) that the user places themselves — the agent never dials. Checks the calendar for conflicts first, requires explicit consent before any action, and adds the confirmed booking to the calendar.
+description: Load when the user wants to book an appointment, reservation, or service slot. Prepares it via the business's online portal or an email draft; if phone is the only path, produces a ready-to-read call script (with AI-identity disclosure) the user places themselves — the agent never dials. Checks the calendar first, requires explicit consent before any action, records the confirmed booking.
 user-invocable: true
 license: Apache-2.0
 ---
@@ -51,3 +51,7 @@ You're helping me book something — an appointment, a reservation, a service sl
 8. **After (result reported by me, or confirmed online):** confirm what got booked — one line with the place, the service, the date and time — and add it to my calendar with `connector_google_calendar.create_event`, with the business address in the event description. First run the duplicate check (hard rules above): if a matching event already exists, don't create a second one. Don't walk me through the whole exchange; I just need to know it's done and where to show up.
 
 If it didn't get booked, tell me why in one sentence and what I need to do next.
+
+## Style de travail (code mode)
+
+Orchestrate the independent lookups in ONE `run_typescript` program with `Promise.allSettled` — `connector_web_search.web_search` for the business's booking page and phone number, `connector_google_calendar.list_events` over the requested window (plus travel time) — and return only the compact result (portal URL, phone, free/busy slots). Steps that depend on the page the user is on stay sequential; drafts via `connector_gmail.create_draft` are prepared but sent only after explicit OK. Intermediate notes go to the scratchpad, never raw dumps in the conversation.

@@ -48,6 +48,10 @@ Each theme is defined in the `themes/` directory with complete specifications in
 - Complementary font pairings for headers and body text
 - Distinct visual identity suitable for different contexts and audiences
 
+## Style de travail (code mode)
+
+Read the chosen `themes/<name>.md` (and `theme-showcase.pdf` via `read_file` to show the user) in one pass; apply colors/fonts in a single `write_file`/`edit` of the target document — return only the path of the styled output, not the whole theme spec.
+
 ## Application Process
 
 After a preferred theme is selected:

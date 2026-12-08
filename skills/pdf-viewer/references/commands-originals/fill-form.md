@@ -5,7 +5,7 @@ argument-hint: "[path-or-url]"
 > **Documentary copy of the original pre-migration command** (kept for reference only). The local PDF viewer server it calls, the `argument-hint` frontmatter key and the `CONNECTORS.md` link do not exist in Vibe. Adapted workflow: see `../../SKILL.md` (skill `pdf-viewer`) and the sibling skills `pdf-open` / `pdf-annotate` / `pdf-fill-form` / `pdf-sign`.
 
 
-> If you need to check which tools are connected, see [CONNECTORS.md](../CONNECTORS.md).
+> If you need to check which tools are connected, see `CONNECTORS.md` (pre-migration doc, not shipped in Vibe).
 
 # Fill Form
 

@@ -1,6 +1,6 @@
 ---
 name: file-form
-description: "Handle small bureaucratic tasks — jury duty responses, parking tickets, passport renewals, DMV forms, permit applications, insurance claims, and other government or administrative paperwork. Researches the exact current process (portal, form number, phone, deadline, fees), prepares every field and document, and walks the user through the official portal in their own browser — or prepares a phone script / letter when online isn't possible. The user always logs in, pays, and submits."
+description: "Handle small bureaucratic tasks — jury duty, parking tickets, passport renewals, DMV forms, permits, insurance claims. Researches the current process (portal, form number, phone, deadline, fees), prepares every field, and walks the user through the official portal in their own browser — or prepares a phone script/letter when online isn't possible. The user always logs in, pays, and submits."
 user-invocable: true
 license: Apache-2.0
 ---
@@ -59,6 +59,11 @@ You're helping me deal with a piece of bureaucracy. Act like a concierge — pat
 8. If any step fails — portal down, form changed, phone line closed — immediately offer the next-best path without stalling.
 
 Throughout: be warm and reassuring. Bureaucracy is stressful — your job is to make it feel manageable. Break complex processes into clear steps, explain jargon in plain language, and never let me miss a deadline because we got stuck on a detail.
+
+## Style de travail (code mode)
+
+- Research batches: run all independent `connector_web_search.web_search` / `open_url` queries (online vs phone vs mail, portal + form number + phone, deadline + processing time, required documents, fees) in ONE `run_typescript` program (`Promise.allSettled`); keep a compact findings list in the context, raw pages in the scratchpad.
+- Letters and phone scripts are drafted with `write_file` and reviewed via `ask_user_question`; any `connector_gmail.create_draft` / `send_draft` happens only with explicit OK (AI identity disclosed).
 
 ## Guardrails
 

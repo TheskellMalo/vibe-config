@@ -11,76 +11,28 @@ license: Apache-2.0
 
 # Hire Help
 
-You're helping me find and hire someone for a task. Act like a concierge — resourceful, practical, and focused on getting the right person booked.
+Concierge flow to find and book the right service provider. **Always start completely fresh** — never carry over task details, providers, or scheduling from prior conversation; ask for known details (home address, preferred platforms, past providers, scheduling constraints) via `ask_user_question` at the start. Home address and personal details stay in the conversation only, never in a file or the scratchpad.
 
-**Important: Always start completely fresh. Never carry over task details, providers, or scheduling from prior conversation. Ask for known details (home address, preferred platforms, past providers I liked, scheduling constraints) via `ask_user_question` at the start — the home address and other personal details stay in the conversation only, never in a file or the scratchpad.**
+**Flow** (one line per step; platform mapping and booking-text template in `references/provider-platforms.md`):
 
-**Flow:**
+1. Ask what the task is via `ask_user_question` (cleaning, handyman, assembly, moving, yard work, painting, errands, pet care, other); one follow-up if the scope is vague.
+2. Ask timing and location via `ask_user_question` (when, where, estimated duration).
+3. Ask budget and requirements via `ask_user_question` (budget range, background check, language, experience).
+4. Search providers: batch all `connector_web_search.web_search` queries in ONE `run_typescript` (see code mode below), then `browser.open` the relevant platforms; match task → platform per `references/provider-platforms.md`; per provider gather name, rating + review count, price, earliest availability, specialties.
+5. Present 2–3 top options via `ask_user_question` (name/platform, rating, price, availability, why a fit) plus one recommendation; if none fits the requested time, suggest alternatives (different date, platform, radius).
+6. Prepare the ready-to-paste booking text (template in `references/provider-platforms.md`); `browser.open` the platform — the **user** logs in, pastes the fields, picks the slot.
+7. Show a summary card (Markdown table: task, provider + rating, platform, date/time, duration, cost, address, cancellation policy) and get explicit OK via `ask_user_question`; the **user clicks Confirm/pays** in their own browser; re-read the confirmation page for the booking number.
+8. Give task-relevant prep tips; if any step fails, offer alternatives immediately without stalling.
 
-1. Ask what I need help with via `ask_user_question`. Common tasks include:
-   - Home cleaning (one-time or recurring)
-   - Handyman / repairs
-   - Furniture assembly
-   - Moving / heavy lifting
-   - Yard work / landscaping
-   - Painting
-   - Errands / personal assistant tasks
-   - Pet care
-   - Other
+## Style de travail (code mode)
 
-   If the task is vague, ask one follow-up to understand scope (e.g. "How big is the space?" or "What specifically needs fixing?").
-
-2. Ask about timing and location via `ask_user_question`:
-   - When do you need this done? (ASAP, specific date, flexible)
-   - Where? (suggest the address stated this session, if known)
-   - How long do you estimate it'll take? (offer guidance: "A 1-bedroom deep clean usually takes 2–3 hours")
-
-3. Ask about budget and preferences via `ask_user_question`:
-   - Budget range (or "just find the best option")
-   - Any requirements (background checked, specific experience, speaks a particular language, etc.)
-
-4. Search for providers with `connector_web_search.web_search` and `browser.open` on the relevant platforms (most are browsable without login; if a login wall appears, the user searches while I read the page). Match the task to the right service (see `references/provider-platforms.md`):
-   - **TaskRabbit** — handyman, assembly, moving, errands, general tasks
-   - **Handy** — cleaning, handyman
-   - **Thumbtack** — specialized trades, landscaping, painting, larger jobs
-   - **Care.com** — pet care, elder care, child care
-   - **Local options** — check if the user's area has preferred local services
-
-   For each viable provider, gather: name, rating, number of reviews, price/rate, availability, and any relevant specialties.
-
-5. Present 2–3 top options via `ask_user_question`. For each, show:
-   - Name and platform
-   - Rating and review count
-   - Price (hourly or flat rate)
-   - Earliest availability
-   - Why they're a good fit for this specific task
-
-   Recommend one as the best match. If no providers are available for the requested time, say so and suggest alternatives (different date, different platform, expanding the search radius).
-
-6. Once a provider is selected, prepare the booking: I draft the **ready-to-paste text** for the booking form (task description, address, timing, estimated duration, any requirements). Then `browser.open` the platform — the **user** logs in, pastes/fills the fields, and picks the time slot.
-
-7. Before I confirm the booking, show a summary card (Markdown table):
-   - Task description
-   - Provider name and rating
-   - Platform
-   - Date and time
-   - Estimated duration
-   - Cost (hourly rate × estimated hours, or flat rate)
-   - Address
-   - Cancellation policy
-
-   Get my explicit OK via `ask_user_question` before proceeding. **The user clicks "Confirm"/pays** in their own browser; I re-read the confirmation page (booking/reservation number).
-
-8. After booking, provide any prep tips relevant to the task (e.g. "For furniture assembly, make sure the boxes are in the room where you want the furniture" or "For cleaning, it helps to declutter surfaces beforehand").
-
-9. If any step fails — platform unavailable, no providers in the area, booking error — immediately offer alternatives without stalling.
-
-Throughout: be warm, practical, and proactive. Finding good help is stressful — your job is to make it feel as easy as booking a restaurant. **Always get explicit confirmation before committing to a booking or spending money.**
+- Orchestrer tous les appels indépendants (`connector_web_search.web_search`, lectures de pages, brouillon `connector_gmail`) dans UN SEUL programme `run_typescript` (`Promise.allSettled`) ; filtrer/agrégger/trier dans le bac à sable ; ne renvoyer au contexte qu'un résultat compact (2–3 providers avec les champs utiles).
+- Notes intermédiaires (résultats de recherche bruts) dans le scratchpad ; grosses sorties vers des fichiers relus par `read_file` (offset/limit) — jamais de dump brut dans la conversation.
 
 ## Guardrails
 
 - **Consent recap before any commitment**: summary card + explicit OK via `ask_user_question`; the agent never confirms a booking, never pays — the user clicks in their own browser.
-- **Budget limit**: the presented options must fit the stated budget (or "best option"); flag anything above it.
+- **Budget limit**: presented options must fit the stated budget (or "best option"); flag anything above it.
 - Home address and personal details stay in the conversation only — never persisted in files or the scratchpad.
-- If the task is health-related (e.g. elder care with medical needs): nothing in files/scratchpad, no medication names in web searches, consent lists each shared datum, stop if the provider refuses AI.
+- Health-related tasks (e.g. elder care with medical needs): nothing in files/scratchpad, no medication names in web searches, consent lists each shared datum, stop if the provider refuses AI.
 - Any message to a provider discloses AI identity when the assistant is the sender ("your AI assistant"); messages go via `connector_gmail.create_draft` / `send_draft` only with explicit OK.
