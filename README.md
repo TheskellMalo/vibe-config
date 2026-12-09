@@ -4,7 +4,7 @@ Dépôt privé de **TheSkell** = configuration **Mistral Vibe portable** (renomm
 
 Objectif : importer cette configuration sur n'importe quelle machine, la garder à jour depuis chaque machine, et pouvoir la réimporter à la demande.
 
-## 烙 IA — procédure à suivre avant tout import (dans l'ordre)
+## IA — procédure à suivre avant tout import (dans l'ordre)
 
 > **Étape 0 — lire [`HANDOFF.md`](HANDOFF.md) avant toute action** : état canonique (SHA de référence), méthode de réflexion avant import (identifier l'OS, auditer la config en cours, décision versionnelle sans régression, import non destructif, vérification, hygiène anti-pollution), historique complet et leçons.
 
