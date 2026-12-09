@@ -6,4 +6,4 @@ name = "Token Optimization"
 type = "pre_agent"
 command = 'bash "__USERPROFILE_FWD__/.vibe/hooks/token-optimization.sh"'
 timeout = 15.0
-description = "Bloque les demandes redondantes couteuses en tokens (audit retrospectif complet, interroger tous les sous-agents, reprendre depuis le debut, analyser toutes les conversations, lister toutes les actions). Patterns recharges automatiquement depuis github.com/TheskellMalo/vibe-token-optimization (patterns.txt, cache 1h). Memoire: ~/.vibe/hooks/token-optimization.md ; copie complete du depot: ~/.vibe/hooks/vibe-token-optimization/ (recharger avec sync-from-github.sh)."
+description = "Bloque les demandes redondantes couteuses en tokens (audit retrospectif complet, interroger tous les sous-agents, reprendre depuis le debut, analyser toutes les conversations, lister toutes les actions). Patterns: patterns.txt a cote du script (source unique : hooks/patterns.txt du depot vibe-config) + fallback embarque. Memoire: ~/.vibe/hooks/token-optimization.md."

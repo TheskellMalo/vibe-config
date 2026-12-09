@@ -6,11 +6,11 @@ sous-agents / reprendre la conversation depuis le début / lister toutes les act
 analyser toutes les conversations » et affiche la raison du blocage. La maintenance du
 hook lui-même n'est pas bloquée.
 
-**Mise à jour auto depuis GitHub** : le hook recharge les patterns de blocage depuis ce
-dépôt (`patterns.txt` sur `main`, via raw.githubusercontent.com, cache local d'1h dans
-`~/.vibe/hooks/cache/`) — pousser une mise à jour de `patterns.txt` sur GitHub met le
-hook à jour tout seul. `tools/sync-from-github.ps1` recopie tout le dépôt dans
-`~/.vibe/hooks/vibe-token-optimization/` (rechargement complet).
+**Source unique des patterns** : `patterns.txt` vit dans le dépôt `vibe-config`
+(`hooks/patterns.txt`) et est déployé vers `~/.vibe/hooks/patterns.txt` par
+`scripts/import-vibe-config.*` ; le hook le lit à chaque message, avec fallback
+embarqué hors-ligne. L'ancien dépôt `vibe-token-optimization` a été fusionné ici le
+2026-12-09 (son hot-reload n'a jamais fonctionné : dépôt privé, fetch anonyme 404).
 
 ## Analyse mesurée des conversations (2026-12-07, dossier `G:\Projet\Discussion`)
 

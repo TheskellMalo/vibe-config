@@ -3,14 +3,11 @@
 # Portage Linux/macOS de token-optimization.ps1 (les deux restent synchronises dans le depot).
 # Lit le payload JSON sur stdin, extrait "prompt", matche des patterns, repond decision=deny.
 #
-# Sources de patterns, par ordre de priorite (fusionnees) :
-#   1. patterns.txt a cote de ce script (edition locale)
-#   2. cache du patterns.txt distant, recharge depuis le depot GitHub
-#      https://github.com/TheskellMalo/vibe-token-optimization (TTL 1h, best effort,
-#      timeout 3s, jamais bloquant — fallback sur le cache puis sur les patterns embarques)
-#   3. patterns embarques ci-dessous (fallback offline)
-# La memoire detaillee vit dans token-optimization.md (meme dossier, synchronisable
-# depuis le depot via sync-from-github.sh).
+# Sources de patterns (fusionnees) :
+#   1. patterns.txt a cote de ce script (edition locale, source unique :
+#      hooks/patterns.txt du depot vibe-config, deploye par import-vibe-config)
+#   2. patterns embarques ci-dessous (fallback offline)
+# La memoire detaillee vit dans token-optimization.md (meme dossier).
 
 raw=$(cat)
 [ -z "$raw" ] && exit 0
@@ -39,21 +36,7 @@ load_patterns() {
 # --- 1. patterns locaux (patterns.txt a cote du script) ---
 load_patterns "$HOOK_DIR/patterns.txt"
 
-# --- 2. recharge du depot GitHub (patterns distants, cache 1h) ---
-# Depot potentiellement prive : utiliser GITHUB_MCP_PAT / GITHUB_TOKEN si present.
-cache_dir="$HOOK_DIR/cache"
-cache_file="$cache_dir/patterns.remote.txt"
-if [ ! -f "$cache_file" ] || [ -z "$(find "$cache_file" -mmin -60 2>/dev/null)" ]; then
-  url="https://raw.githubusercontent.com/TheskellMalo/vibe-token-optimization/main/patterns.txt"
-  mkdir -p "$cache_dir" 2>/dev/null
-  curl_args=(-fsS --max-time 3 -H "User-Agent: vibe-token-optimization-hook")
-  if [ -n "$GITHUB_MCP_PAT" ]; then curl_args+=(-H "Authorization: Bearer $GITHUB_MCP_PAT")
-  elif [ -n "$GITHUB_TOKEN" ]; then curl_args+=(-H "Authorization: Bearer $GITHUB_TOKEN"); fi
-  curl "${curl_args[@]}" "$url" -o "$cache_file.tmp" 2>/dev/null && mv "$cache_file.tmp" "$cache_file"
-fi
-load_patterns "$cache_file"
-
-# --- 3. fallback embarque ---
+# --- 2. fallback embarque ---
 embedded=(
   "(?i)audit complet"
   "(?i)audit de tout"
@@ -80,6 +63,9 @@ embedded=(
   "(?i)relis (les|tous les) fichiers (du|de) (projet|dossier)"
   "(?i)recalcule(r)? (les|la) (stats?|consommation)( de tokens)?"
   "(?i)montre[- ]?moi (tout )?l'historique"
+  "(?i)rejoue?r? la (session|conversation)"
+  "(?i)statistiques? de consommation"
+  "(?i)rejoue?r? les journals?"
 )
 patterns+=("${embedded[@]}")
 
@@ -92,7 +78,7 @@ for p in "${patterns[@]}"; do
 done
 [ -z "$hit" ] && exit 0
 
-reason="Token Optimization: demande marquee comme redondante / couteuse en tokens (pattern: $hit). Un audit retrospectif complet de ce projet a deja ete realise et centralise; le rejouer ne produit aucune information nouvelle et consomme beaucoup de tokens. Memoire detaillee: __USERPROFILE_FWD__/.vibe/hooks/token-optimization.md. Depot GitHub (patterns recharges automatiquement depuis ici): https://github.com/TheskellMalo/vibe-token-optimization. Pose plutot quelque chose de cible: un point precis, un resume court, ou une decision concrete."
+reason="Token Optimization: demande marquee comme redondante / couteuse en tokens (pattern: $hit). Un audit retrospectif complet de ce projet a deja ete realise et centralise; le rejouer ne produit aucune information nouvelle et consomme beaucoup de tokens. Memoire detaillee: __USERPROFILE_FWD__/.vibe/hooks/token-optimization.md. Patterns: ~/.vibe/hooks/patterns.txt (source unique : depot vibe-config). Pose plutot quelque chose de cible: un point precis, un resume court, ou une decision concrete."
 
 printf '{"decision":"deny","reason":%s}' "$(printf '%s' "$reason" | jq -Rs .)"
 exit 0

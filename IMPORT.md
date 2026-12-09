@@ -18,7 +18,6 @@ Ce dépôt miroir la partie **portable** de `~/.vibe`. Objectif : même config s
 | `whoami_cache.json`, `managed_config_cache.json`, `model_catalog_cache.json`, `utility_model_cache.json`, `experiment_*_cache.json`, `cache.toml` | caches régénérables |
 | `config.toml.bak`, `vibehistory`, `storage_usage.stale`, `subscriptions/` | historique / backups / état éphémère |
 | `plugin-data/`, `plugin-staging/`, `remote-plugins/` | packages/state des plugins (réinstallés automatiquement) |
-| `hooks/cache/`, `hooks/vibe-token-optimization/` | re-téléchargeables via `hooks/sync-from-github.ps1` |
 
 ## Importer sur une machine (méthode script)
 

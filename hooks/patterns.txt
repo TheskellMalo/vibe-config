@@ -1,8 +1,8 @@
 # Patterns de demandes redondantes / couteuses en tokens pour le hook Token Optimization.
 # Un regex par ligne. Les lignes vides et commencant par # sont ignorees.
-# Ce fichier est recharge automatiquement par le hook depuis ce depot GitHub
-# (raw.githubusercontent.com/TheskellMalo/vibe-token-optimization/main/patterns.txt,
-# cache local 1h) : modifier ce fichier sur GitHub suffit a mettre a jour le hook.
+# Source unique des patterns : ce fichier (hooks/patterns.txt du depot vibe-config),
+# deploye vers ~/.vibe/hooks/patterns.txt par scripts/import-vibe-config.* ;
+# fallback hors-ligne embarque dans token-optimization.sh / .ps1.
 
 # --- historique (2026-12-04, projet rizom_bridge) ---
 (?i)audit complet

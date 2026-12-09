@@ -10,6 +10,7 @@ Le message est stoppé avec une raison affichée.
 | Fichier | Rôle |
 |---|---|
 | `token-optimization.ps1` | Script du hook (lit le prompt en JSON sur stdin, matche des patterns, répond `decision: deny`) |
+| `patterns.txt` | Patterns de blocage, un regex par ligne (source unique, éditable) |
 | `token-optimization.md` | Mémoire : ce qui a marché, quoi éviter, cas de redondance relevés |
 | `README.md` | Ce fichier |
 
@@ -55,7 +56,7 @@ information nouvelle et consomment beaucoup de tokens. Voir `token-optimization.
 
 ## Installation (Linux/macOS)
 
-1. Copier `token-optimization.sh`, `sync-from-github.sh`, `patterns.txt` et
+1. Copier `token-optimization.sh`, `patterns.txt` et
    `token-optimization.md` dans `~/.vibe/hooks/` puis `chmod +x ~/.vibe/hooks/*.sh`
    (automatique via `scripts/import-vibe-config.sh` du depot vibe-config).
 2. `~/.vibe/hooks.toml` (variante Linux, cf. `hooks-linux.toml` du depot) :
@@ -68,5 +69,8 @@ command = 'bash "$HOME/.vibe/hooks/token-optimization.sh"'
 timeout = 15.0
 ```
 
-3. `/reload` ou redemarrer Vibe. Recharger les patterns :
-   `bash ~/.vibe/hooks/sync-from-github.sh`.
+3. `/reload` ou redemarrer Vibe.
+
+Les patterns vivent dans `patterns.txt` (source unique : `hooks/patterns.txt` du dépôt
+`vibe-config`, déployé par `scripts/import-vibe-config.*`). L'ancien dépôt séparé
+`vibe-token-optimization` a été fusionné ici le 2026-12-09.

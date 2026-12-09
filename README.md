@@ -41,7 +41,7 @@ Le depot est deployable sur les deux OS. Chaque artefact Windows a son pendant L
 | Configuration | `config.toml` (chemins `__USERPROFILE__*` Windows) | `config-linux.toml` (chemins `__USERPROFILE_FWD__` = `$HOME`) |
 | Hooks | `hooks.toml` (hook PowerShell) | `hooks-linux.toml` (hook bash, installe comme `hooks.toml`) |
 | Scripts import/sync | `scripts/import-vibe-config.ps1`, `scripts/sync-to-github.ps1` | `scripts/import-vibe-config.sh`, `scripts/sync-to-github.sh` |
-| Hook Token Optimization | `hooks/token-optimization.ps1`, `hooks/sync-from-github.ps1` | `hooks/token-optimization.sh`, `hooks/sync-from-github.sh` |
+| Hook Token Optimization | `hooks/token-optimization.ps1` + `hooks/patterns.txt` | `hooks/token-optimization.sh` + `hooks/patterns.txt` |
 
 Regles de templating communes : les chemins personnels sont stockes en placeholders
 (`__USERPROFILE__`, `__USERPROFILE_ESC__`, `__USERPROFILE_FWD__`) ; sous Linux/macOS les trois
