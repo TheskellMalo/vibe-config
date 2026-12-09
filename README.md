@@ -6,6 +6,8 @@ Objectif : importer cette configuration sur n'importe quelle machine, la garder 
 
 ## 烙 IA — procédure à suivre avant tout import (dans l'ordre)
 
+> **Étape 0 — lire [`HANDOFF.md`](HANDOFF.md) avant toute action** : état canonique (SHA de référence), méthode de réflexion avant import (identifier l'OS, auditer la config en cours, décision versionnelle sans régression, import non destructif, vérification, hygiène anti-pollution), historique complet et leçons.
+
 > Toute IA qui arrive sur ce dépôt (pour importer, synchroniser ou corriger) suit ces étapes. Piège historique du dépôt : un import Windows sous PowerShell 5.1 écrivait un BOM UTF-8 que `tomllib` rejette (`Invalid statement (at line 1, column 1)` → toute la config Vibe refusée au démarrage) et du mojibake cp1252 (`Ã©` au lieu de `é`, `â€"` au lieu de `—`, `Ã»` au lieu de `û`). Les scripts sont corrigés — ne réintroduis jamais `Set-Content -Encoding utf8` ni `Get-Content` sans `-Encoding UTF8` sous PS 5.1.
 
 1. **Liste le dépôt** : racine (`AGENTS.md`, `config.toml`, `config-linux.toml`, `hooks.toml`, `hooks-linux.toml`, `ui_startup_config.json`, `trusted_folders.toml`, `README.md`, `IMPORT.md`, `DEPLOIEMENT.md`), `hooks/`, `scripts/`, `skills/` (55 skills), `skills-registry-cache/store/`.
