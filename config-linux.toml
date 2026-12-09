@@ -1,0 +1,40 @@
+# config-linux.toml — configuration Vibe pour Linux/macOS (pendant de config.toml, Windows).
+# Les chemins personnels utilisent le placeholder __USERPROFILE_FWD__ (remplace par $HOME a l'import).
+active_model = "zai-glm-5-3"
+theme = "flexoki"
+applied_migrations = [
+    "bash_read_only_defaults_v1",
+]
+enabled_plugins = [
+    "vibe-security",
+]
+voice_mode_enabled = true
+default_approval_policy = "smart-approve"
+
+[[models]]
+thinking = "high"
+alias = "mistral-medium-3.5"
+
+[[models]]
+thinking = "high"
+alias = "mistral-large-4-0"
+
+[[models]]
+thinking = "max"
+alias = "zai-glm-5-3"
+
+[tools.connector_web_search_open_url]
+permission = "always"
+
+[tools.connector_web_search_web_search]
+permission = "always"
+
+[tools.read_file]
+allowlist = [
+    "vibe-path:exact:__USERPROFILE_FWD__/.vibe/config.toml",
+]
+
+[tools.edit]
+allowlist = [
+    "vibe-path:exact:__USERPROFILE_FWD__/.vibe/config.toml",
+]

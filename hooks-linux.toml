@@ -1,0 +1,9 @@
+# User-level hooks for Mistral Vibe — variante Linux/macOS (pendant de hooks.toml, Windows).
+# Installe comme ~/.vibe/hooks.toml par scripts/import-vibe-config.sh.
+
+[[hooks]]
+name = "Token Optimization"
+type = "pre_agent"
+command = 'bash "__USERPROFILE_FWD__/.vibe/hooks/token-optimization.sh"'
+timeout = 15.0
+description = "Bloque les demandes redondantes couteuses en tokens (audit retrospectif complet, interroger tous les sous-agents, reprendre depuis le debut, analyser toutes les conversations, lister toutes les actions). Patterns recharges automatiquement depuis github.com/TheskellMalo/vibe-token-optimization (patterns.txt, cache 1h). Memoire: ~/.vibe/hooks/token-optimization.md ; copie complete du depot: ~/.vibe/hooks/vibe-token-optimization/ (recharger avec sync-from-github.sh)."
