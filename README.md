@@ -10,7 +10,7 @@ Objectif : importer cette configuration sur n'importe quelle machine, la garder 
 
 > Toute IA qui arrive sur ce dépôt (pour importer, synchroniser ou corriger) suit ces étapes. Piège historique du dépôt : un import Windows sous PowerShell 5.1 écrivait un BOM UTF-8 que `tomllib` rejette (`Invalid statement (at line 1, column 1)` → toute la config Vibe refusée au démarrage) et du mojibake cp1252 (`Ã©` au lieu de `é`, `â€"` au lieu de `—`, `Ã»` au lieu de `û`). Les scripts sont corrigés — ne réintroduis jamais `Set-Content -Encoding utf8` ni `Get-Content` sans `-Encoding UTF8` sous PS 5.1.
 
-1. **Liste le dépôt** : racine (`AGENTS.md`, `config.toml`, `config-linux.toml`, `hooks.toml`, `hooks-linux.toml`, `ui_startup_config.json`, `trusted_folders.toml`, `README.md`, `IMPORT.md`, `DEPLOIEMENT.md`), `hooks/`, `scripts/`, `skills/` (55 skills), `skills-registry-cache/store/`.
+1. **Liste le dépôt** : racine (`AGENTS.md`, `config.toml`, `config-linux.toml`, `hooks.toml`, `hooks-linux.toml`, `ui_startup_config.json`, `trusted_folders.toml`, `README.md`, `IMPORT.md`, `DEPLOIEMENT.md`, `manifest.toml`)`IMPORT.md`, `DEPLOIEMENT.md`), `hooks/`, `scripts/`, `skills/` (55 skills), `skills-registry-cache/store/`.
 2. **Détermine l'OS de la machine cible** : Windows (PowerShell) ou Linux/macOS (bash). En cas de doute : `uname` sous bash ; `$PSVersionTable` sous PowerShell.
 3. **Choisis la configuration de cet OS — jamais celle de l'autre** :
    - Windows : `config.toml` + `hooks.toml`, import par `scripts/import-vibe-config.ps1` ;
@@ -24,7 +24,7 @@ Objectif : importer cette configuration sur n'importe quelle machine, la garder 
    - Windows : `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-import.ps1 -Mode Post`
    - Linux/macOS : `bash scripts/verify-import.sh post`
    - Contrôle du démarrage dans `~/.vibe/logs/vibe.log` : aucun `Invalid statement`, aucun `Ignoring the trust store`. Le hook `Token Optimization` doit être actif.
-7. **Fichier manquant ou non converti pour ton OS ?** Convertis-le toi-même, puis pousse-le dans le dépôt (il devient la source de vérité de cet OS) :
+   - Fichiers et drapeaux vérifiés pilotés par `manifest.toml` (racine du dépôt) : le mode `Post` le lit depuis le dépôt/clone hébergeant le script (paramètre `-Manifest` côté PowerShell pour un chemin explicite) ; le manifeste lui-même est contrôlé en mode `Pre`.7. **Fichier manquant ou non converti pour ton OS ?** Convertis-le toi-même, puis pousse-le dans le dépôt (il devient la source de vérité de cet OS) :
    - variante absente (ex. `config-linux.toml` manquant alors que tu es sous Linux) : dérive-la de l'autre variante — adapte les chemins de `__USERPROFILE*` vers `$HOME` (placeholder `__USERPROFILE_FWD__`), remplace le hook PowerShell par le hook bash (`token-optimization.sh`, cf. `hooks-linux.toml`) et retire les sections non portables (allowlists Windows, chemins `orca.exe`…) ;
    - BOM sur un fichier : réécris en UTF-8 sans BOM — `[IO.File]::WriteAllText($p, $txt, [Text.UTF8Encoding]::new($false))` en PowerShell, `sed -i '1s/^\xEF\xBB\xBF//'` en bash ;
    - mojibake (`Ã©`, `â€"`) : repars du fichier source du dépôt avec décodage UTF-8 explicite (`Get-Content -Raw -Encoding UTF8`), ne re-transforme jamais le fichier corrompu ;
@@ -37,7 +37,7 @@ Objectif : importer cette configuration sur n'importe quelle machine, la garder 
 - PowerShell 5.1 : `Set-Content -Encoding utf8` écrit un BOM → toujours `[IO.File]::WriteAllText($p, $txt, [Text.UTF8Encoding]::new($false))` ; `Get-Content` sans `-Encoding UTF8` relit l'UTF-8 sans BOM comme du cp1252 → mojibake en cascade.
 - Symptômes mojibake : `Ã©` pour `é`, `â€"` pour `—`/`–`/`’`, `Ã»` pour `û`.
 - Vérification systématique : `scripts/verify-import.ps1` / `scripts/verify-import.sh` (modes `Pre`/`Post`, code retour 0 = OK, 1 = échec).
-- `ui_startup_config.json` est un cache UI régénéré par l'app : exempté du contrôle mojibake (descriptions possiblement encodées bizarrement, sans impact).
+- La CI (`.github/workflows/ci.yml`) rejette tout push qui réintroduit un BOM, du mojibake ou un TOML invalide (manifeste + TOML racine), sur les deux OS.- `ui_startup_config.json` est un cache UI régénéré par l'app : exempté du contrôle mojibake (descriptions possiblement encodées bizarrement, sans impact).
 
 ## Contenu
 
@@ -58,7 +58,8 @@ Objectif : importer cette configuration sur n'importe quelle machine, la garder 
 | `scripts/import-vibe-config.sh` | idem Linux/macOS |
 | `scripts/sync-to-github.ps1` / `scripts/sync-to-github.sh` | poussent la config portable de `~/.vibe` vers ce dépôt |
 | `scripts/verify-import.ps1` / `scripts/verify-import.sh` | vérifient l'encodage (BOM, UTF-8, placeholders, mojibake) avant et après import |
-
+| `manifest.toml` | **source unique de vérité des fichiers gérés** (mappings OS, drapeaux verify, répertoires binaires) — lu par les 6 scripts, aucun fallback |
+| `.github/workflows/ci.yml` | CI GitHub Actions (push/PR) : tomllib (manifeste + TOML racine), verify-import Pre sur les 2 OS, ShellCheck, PSScriptAnalyzer, scans BOM/mojibake |
 > Les chemins absolus de la machine d'origine sont remplacés par des placeholders
 > (`__USERPROFILE__`, `__USERPROFILE_ESC__`, `__USERPROFILE_FWD__`) ; ils sont réinjectés
 > au moment de l'import (voir `IMPORT.md`).

@@ -1,0 +1,147 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ubuntu:
+    name: Manifeste, verify, lint (ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: TOML strict (tomllib) - manifeste + coherence + TOML racine
+        run: |
+          python3 - <<'EOF'
+          import sys, tomllib
+          from pathlib import Path
+          def die(msg):
+              sys.exit('TOML : ' + msg)
+          for p in sorted(Path('.').glob('*.toml')):
+              raw = p.read_bytes()
+              if raw.startswith(b'\xef\xbb\xbf'):
+                  die('BOM UTF-8 en tete : %s' % p)
+              try:
+                  tomllib.loads(raw.decode('utf-8'))
+              except Exception as exc:
+                  die('%s invalide : %s' % (p, exc))
+              print('TOML OK :', p)
+          m = tomllib.loads(Path('manifest.toml').read_text(encoding='utf-8'))
+          if m.get('version') != 1:
+              die('manifest.toml : version attendue = 1')
+          allow = {'file': {'win','linux','dest','tpl','ph_pre','ph_post','moj'},
+                   'hook': {'name','ph_pre','ph_post','moj'},
+                   'dir':  {'path'}}
+          req = {'file': ('win','linux','dest'), 'hook': ('name',), 'dir': ('path',)}
+          ranges = {'tpl': (0,1), 'ph_pre': (0,2), 'ph_post': (0,2), 'moj': (0,1)}
+          for sect in ('file','hook','dir'):
+              for i, r in enumerate(m.get(sect, []), 1):
+                  tag = '%s[%d]' % (sect, i)
+                  extra = set(r) - allow[sect]
+                  if extra:
+                      die('%s : cles inconnues %s' % (tag, sorted(extra)))
+                  for k in req[sect]:
+                      if not isinstance(r.get(k), str) or not r.get(k):
+                          die('%s : cle %s absente ou vide' % (tag, k))
+                  for k, (lo, hi) in ranges.items():
+                      if k in r and not (lo <= r[k] <= hi):
+                          die('%s : %s hors domaine (%r)' % (tag, k, r[k]))
+          for r in m['file']:
+              for k in ('win','linux'):
+                  if not Path(r[k]).is_file():
+                      die('fichier du manifeste absent du depot : %s' % r[k])
+          for r in m.get('hook', []):
+              if not Path('hooks', r['name']).is_file():
+                  die('fichier de hooks absent : hooks/%s' % r['name'])
+          for r in m.get('dir', []):
+              if not Path(r['path']).is_dir():
+                  die('repertoire du manifeste absent : %s' % r['path'])
+          print('manifest.toml OK : %d file, %d hook, %d dir' % (len(m['file']), len(m.get('hook', [])), len(m.get('dir', []))))
+          EOF
+
+      - name: verify-import.sh pre . (variante -linux)
+        run: bash scripts/verify-import.sh pre .
+
+      - name: ShellCheck (scripts/*.sh, severite warning et plus)
+        run: shellcheck -S warning scripts/*.sh
+
+      - name: Scan BOM global (extensions texte) + mojibake scripts/
+        run: |
+          python3 - <<'EOF'
+          import sys
+          from pathlib import Path
+          TEXT = {'.md','.toml','.sh','.ps1','.psm1','.json','.txt','.yml','.yaml','.py','.js','.ts','.css','.html','.svg','.xml','.cfg','.ini'}
+          MOJ = [bytes.fromhex(h) for h in ('c383c2a9','c383c2a8','c383c2a0','c383c2aa','c383c2af','c383c2bb','c383c2b9','c383c2a7','c383c2b4','c383c2ae','c3a2e282ac')]
+          bad = []
+          for f in sorted(Path('.').rglob('*')):
+              if not f.is_file() or '.git' in f.parts:
+                  continue
+              if f.suffix.lower() not in TEXT:
+                  continue
+              b = f.read_bytes()
+              if b.startswith((b'\xef\xbb\xbf', b'\xff\xfe', b'\xfe\xff')):
+                  bad.append((f, 'BOM en tete (tomllib le rejette)'))
+                  continue
+              if f.parts[0] == 'scripts':
+                  try:
+                      b.decode('utf-8')
+                  except UnicodeDecodeError:
+                      bad.append((f, 'UTF-8 invalide'))
+                      continue
+                  for p in MOJ:
+                      if p in b:
+                          bad.append((f, 'mojibake cp1252'))
+                          break
+          for f, why in bad:
+              print('::error file=%s::%s' % (f.as_posix(), why))
+          if bad:
+              sys.exit('%d fichier(s) en echec' % len(bad))
+          print('BOM : aucun (extensions texte). Mojibake scripts/ : aucun.')
+          EOF
+
+      - name: PSScriptAnalyzer (bloquant Severity=Error) + syntaxe PS 5.1
+        shell: pwsh
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted -ErrorAction SilentlyContinue
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force -ErrorAction Stop
+          $diag = Invoke-ScriptAnalyzer -Path scripts -Recurse -Severity Error
+          if ($diag) { $diag | Format-Table RuleName, ScriptName, Line, Message -AutoSize | Out-String -Width 4096 | Write-Host; exit 1 }
+          Write-Host 'PSScriptAnalyzer : aucun diagnostic de severite Error.'
+          $settings = @{ Rules = @{ PSUseCompatibleSyntax = @{ Enable = $true; TargetVersions = @('5.1') } } }
+          $syn = Invoke-ScriptAnalyzer -Path scripts -IncludeRule PSUseCompatibleSyntax -Settings $settings
+          if ($syn) { $syn | Format-Table RuleName, ScriptName, Line, Message -AutoSize | Out-String -Width 4096 | Write-Host; exit 1 }
+          Write-Host 'Syntaxe PS 5.1 : OK.'
+
+  windows:
+    name: verify + import end-to-end (Windows PowerShell 5.1)
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Hote = Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          if ($PSVersionTable.PSVersion.Major -ne 5) { throw 'hote inattendu : Windows PowerShell 5.1 attendu' }
+
+      - name: verify-import.ps1 -Repo . -Mode Pre (variante Windows)
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-import.ps1 -Repo . -Mode Pre
+
+      - name: Import reel puis verify -Mode Post (regression end-to-end PS 5.1)
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\import-vibe-config.ps1 -CloneDir .
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-import.ps1 -Mode Post
+          exit $LASTEXITCODE

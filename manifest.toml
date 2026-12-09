@@ -1,0 +1,105 @@
+# manifest.toml - Source unique de verite des fichiers geres par vibe-config.
+# Lu par les 6 scripts (import/sync/verify, .ps1 et .sh) via un parseur simple sans dependance.
+#
+# FORMAT IMPOSE (parsable par PowerShell 5.1 et bash/awk sans module) :
+#   - cle = "valeur" (chaine) ou cle = 0/1/2 (entier), une paire par ligne ;
+#   - sections [[file]] / [[hook]] / [[dir]] uniquement, plus version = 1 en tete ;
+#   - AUCUN commentaire en fin de ligne apres une valeur (commentaires ligne entiere seulement) ;
+#   - aucune valeur ne contient " ni | ni tabulation ; pas d'echappement, pas de chaine multiligne.
+# La CI valide ce fichier avec python tomllib ; les scripts valident le reste au parse.
+#
+# Drapeaux :
+#   tpl     = 1 : templating des placeholders __USERPROFILE* a l'import et au sync ;
+#   ph_pre  = placeholders dans le depot : 0 interdits / 1 attendus / 2 optionnels ;
+#   ph_post = placeholders dans ~/.vibe apres import : 0 interdits (toujours 0 ici) ;
+#   moj     = controle mojibake cp1252 : 1 oui / 0 non (ui_startup_config.json : cache UI exempt).
+
+version = 1
+
+# Fichiers top-level. win / linux = variante dans le depot, dest = nom deploye dans ~/.vibe.
+
+[[file]]
+win = "AGENTS.md"
+linux = "AGENTS.md"
+dest = "AGENTS.md"
+tpl = 1
+ph_pre = 0
+ph_post = 0
+moj = 1
+
+[[file]]
+win = "config.toml"
+linux = "config-linux.toml"
+dest = "config.toml"
+tpl = 1
+ph_pre = 1
+ph_post = 0
+moj = 1
+
+[[file]]
+win = "hooks.toml"
+linux = "hooks-linux.toml"
+dest = "hooks.toml"
+tpl = 1
+ph_pre = 1
+ph_post = 0
+moj = 1
+
+[[file]]
+win = "ui_startup_config.json"
+linux = "ui_startup_config.json"
+dest = "ui_startup_config.json"
+tpl = 1
+ph_pre = 0
+ph_post = 0
+moj = 0
+
+[[file]]
+win = "trusted_folders.toml"
+linux = "trusted_folders.toml"
+dest = "trusted_folders.toml"
+tpl = 1
+ph_pre = 0
+ph_post = 0
+moj = 1
+
+# Fichiers de hooks/ verifies par verify-import.
+# L'import copie TOUS les fichiers top-level de hooks/ : cette liste ne pilote que verify.
+
+[[hook]]
+name = "patterns.txt"
+ph_pre = 2
+ph_post = 0
+moj = 1
+
+[[hook]]
+name = "token-optimization.ps1"
+ph_pre = 2
+ph_post = 0
+moj = 1
+
+[[hook]]
+name = "token-optimization.md"
+ph_pre = 2
+ph_post = 0
+moj = 1
+
+[[hook]]
+name = "token-optimization.sh"
+ph_pre = 2
+ph_post = 0
+moj = 1
+
+[[hook]]
+name = "README.md"
+ph_pre = 2
+ph_post = 0
+moj = 1
+
+# Repertoires copies en binaire (recursif, aucun templating, aucun controle de contenu).
+
+[[dir]]
+path = "skills"
+
+[[dir]]
+path = "skills-registry-cache/store"

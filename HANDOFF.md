@@ -7,6 +7,8 @@
 ## 1. Ce que ce dépôt est — et n'est pas
 
 - **Source unique de vérité** de la config Vibe portable (TheSkell) : `AGENTS.md`, `config.toml` (+ `config-linux.toml`), `hooks.toml` (+ `hooks-linux.toml`), `trusted_folders.toml`, `ui_startup_config.json`, `hooks/` (fichiers top-level uniquement), `skills/`, `skills-registry-cache/store/`, `scripts/`.
+- **`manifest.toml`** (racine) : source unique de vérité **des fichiers gérés** — mappings repo↔déployé par OS, drapeaux verify (`ph_pre`/`ph_post`/`moj`/`tpl`), répertoires binaires. Lu par les 6 scripts via des parseurs embarqués (PS 5.1 / bash 3.2, sans dépendance, tolérants CRLF/BOM en lecture) ; **aucun fallback** : manifeste absent ou invalide = erreur fatale (re-pull). Jamais déployé dans `~/.vibe` (le verify `Post` le lit depuis le clone ou via `-Manifest`).
+- **`.github/workflows/ci.yml`** : CI GitHub Actions (push/PR) qui refuse BOM, mojibake, TOML invalide ou régression de scripts : tomllib (manifeste + cohérence manifeste↔dépôt + TOML racine), `verify-import` Pre sur les 2 OS, ShellCheck, PSScriptAnalyzer (+ syntaxe PS 5.1), import end-to-end réel sous Windows PowerShell 5.1 sur runner Windows.
 - `reports/` et `tools/` (racine) : artefacts d'analyse des conversations (2026-12-07) — documentation, **jamais déployés** par l'import.
 - L'ancien dépôt séparé `vibe-token-optimization` a été **fusionné ici le 2026-12-09, puis supprimé** (il renvoie 404). Ne jamais le ressusciter, ni réimporter une de ses copies locales héritées (voir §6.4).
 
@@ -48,7 +50,7 @@ L'import n'est **jamais** un simple copier-coller. Le clonage de la configuratio
 - **Ne jamais pousser les fichiers déployés vers ce dépôt.** Le dépôt tient les **sources portables** (placeholders `__USERPROFILE*`, fins de ligne normalisées par `.gitattributes`) ; le local tient le **déployé** (chemins résolus, fins de ligne OS). Pousser le déployé casse la portabilité (divergences mesurées : +16 octets sur `token-optimization.ps1`, +4 sur `.sh`, cf. §4).
 - Ne jamais réintroduire de BOM (§5), ni de copie d'ancien dépôt (§6.4).
 
-## 3. État canonique (SHA de blobs GitHub, branche `main`, relevé 2026-12-09)
+## 3. État canonique (SHA de blobs GitHub, branche `main`, relevé 2026-12-09, actualisé le soir même — manifeste, CI, scripts durcis)
 
 | Fichier | SHA (12 premiers) | Octets | Déployé par l'import |
 |---|---|---|---|
@@ -66,12 +68,16 @@ L'import n'est **jamais** un simple copier-coller. Le clonage de la configuratio
 | `hooks/README.md` | `2bee8f2c321f` | 2864 | oui |
 | `reports/2026-12-07-analyse-conversations-discussion.md` | `4b75f2e92bad` | 4049 | non (documentation) |
 | `tools/analyze-journals.js` | `22e568598ec5` | 7418 | non (documentation) |
-| `scripts/import-vibe-config.ps1` | `758533d4d8ff` | 2023 | outil |
-| `scripts/sync-to-github.ps1` | `a280de4b6285` | 1840 | outil |
-| `scripts/verify-import.ps1` | `477fb76dac18` | 5204 | outil |
-| `scripts/verify-import.sh` | `0d1419a551cb` | 5075 | outil |
+| `manifest.toml` | `02586102a7f1` | 2437 | outil (source des fichiers gérés) |
+| `.github/workflows/ci.yml` | `f28121a0aca8` | 6561 | outil (CI, jamais déployé) |
+| `scripts/import-vibe-config.ps1` | `6894359d704b` | 7646 | outil |
+| `scripts/import-vibe-config.sh` | `6d83afdebc14` | 5616 | outil |
+| `scripts/sync-to-github.ps1` | `a33e7f57be47` | 7915 | outil |
+| `scripts/sync-to-github.sh` | `41262be03ce6` | 5567 | outil |
+| `scripts/verify-import.ps1` | `0b30567c68f9` | 9884 | outil |
+| `scripts/verify-import.sh` | `f73d3c86af3b` | 8363 | outil |
 
-`.gitattributes` : `* text=auto`, `*.sh text eol=lf`, `*.ps1 text eol=crlf`, `*.toml text`, `*.md text` — les blobs GitHub des `.ps1` sont donc stockés en LF ; un checkout git les produit en CRLF.
+`.gitattributes` : `* text=auto`, `*.sh text eol=lf`, `*.ps1 text eol=crlf`, `*.toml text`, `*.md text`. Fichiers poussés via l'API GitHub (octets exacts) : `.ps1` stockés en CRLF, `.sh`/`.toml`/`.yml`/`.md` en LF ; un checkout git les sert dans les mêmes fins de ligne.
 
 ## 4. Déployé vs portable : comparer sans se tromper
 
@@ -115,6 +121,9 @@ L'incident `config.toml` n'était que la partie visible. 9 fichiers texte import
 ### 6.5 Leçon anti-pollution (analyse comparative, 2026-12-09, soir)
 Avant de « mettre à jour » le dépôt depuis le local, comparaison SHA systématique : le dépôt contenait **déjà** `reports/` et `tools/` à sa racine, en versions **propres** (LF, sans BOM) ; les copies locales étaient les versions **polluées** (BOM + CRLF) issues de l'ancien sync. Verdict : **le dépôt était meilleur — aucun push** (règle : si la version locale est moins bonne, on n'actualise pas). Les copies locales ont été remplacées par les versions du dépôt (SHA vérifiés `4b75f2e92bad`, `22e568598ec5`). Moralité : comparer d'abord, dans les deux sens, avec normalisation (§4) ; les apparements « local plus récent » sont souvent des artefacts de pollution.
 
+### 6.6 Transformation structurelle : manifeste + CI + durcissement (2026-12-09, soir)
+Conception par trois modèles d'IA indépendants (Mistral Large, GLM 5.3, DeepSeek V4.1 Flash) sur le même cahier des charges, convergence des trois livrables puis application. **(1) `manifest.toml`** = source unique des fichiers gérés : les 6 scripts n'embarquent plus aucune liste, ils lisent le manifeste (parseurs sans dépendance, tolérants CRLF/BOM en lecture, stricts sur le format) ; manifeste absent/invalide = erreur fatale, aucun fallback. **(2) CI** `.github/workflows/ci.yml` : 2 jobs — ubuntu (tomllib + cohérence manifeste↔dépôt + `verify-import.sh pre` + ShellCheck + PSScriptAnalyzer + scans BOM/mojibake), windows (PS 5.1 réel : verify Pre + import réel + verify Post end-to-end). **(3) Durcissement** : `#Requires -Version 5.1` + `Set-StrictMode` (PS), `set -euo pipefail` complet (bash), préconditions explicites, tolérance « rien à committer » symétrique PS/bash, `$PROFILE` masqué renommé `$userProfile`. Changements de comportement assumés : le verify `.sh` sort les hooks dans l'ordre du manifeste ; le verify `Pre` contrôle le manifeste lui-même (11 lignes) ; le verify `Post` requiert le clone (ou `-Manifest`). Validations avant push : parse PS 0 erreur, verify Pre/Post 11+10 OK sur les deux OS (WSL inclus), import réel vers un `~/.vibe` temporaire avec tailles déployées conformes au §4, tomllib OK sur les 6 TOML racine, scans BOM/mojibake propres.
+
 ## 7. Leçons permanentes (résumé exécutable)
 
 1. `Invalid statement at line 1, column 1` = BOM, pas de syntaxe.
@@ -123,3 +132,4 @@ Avant de « mettre à jour » le dépôt depuis le local, comparaison SHA systé
 4. Vérifier avant ET après : `verify-import -Mode Pre|Post`, `vibe.log`, smoke test des hooks.
 5. Une seule source, zéro copie héritée ; backups supprimés après validation.
 6. Réfléchir avant d'appliquer : OS (phase 1), état local (phase 2), décision versionnelle (phase 3) — un import n'est jamais un réflexe.
+7. `manifest.toml` est la source unique des fichiers gérés : aucune liste dupliquée dans un script ; manifeste absent = erreur fatale (re-pull), jamais de fallback silencieux.
