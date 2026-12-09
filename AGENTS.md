@@ -12,3 +12,14 @@
 ### Exception (action de l'utilisateur requise)
 
 Si une action de l'utilisateur est indispensable pour débloquer le traitement en cours (mot de passe d'authentification à saisir dans une fenêtre, confirmation d'une action sensible, question bloquante), préviens en **une seule ligne courte**, déclenche l'action, puis continue sans autre commentaire jusqu'à la réponse finale.
+
+
+## Optimisation des tokens — leçons vérifiées des sessions
+
+> Ajouté le 2026-12-09 après revue de toutes les sessions locales (8 sessions, 8–9 déc. 2026). Complète le skill `token-optimization` ; chaque règle provient d'un blocage réel rencontré et corrigé en session.
+
+- **Test décisif des blocages** : quand une action est bloquée, prouve que le blocage est réel par un test unique et décisif (une requête fraîche pour lire la vraie erreur) avant de construire un contournement. Aucun travail sur un faux blocage.
+- **Générer et consommer par lots** : quand un travail produit des résultats intermédiaires à durée de vie courte (URLs signées, jetons temporaires), traite par petits lots et consomme chaque lot immédiatement après sa génération — ne jamais laisser expirer un travail déjà fait.
+- **Reprise résiliente** : si une source échoue ou rate-limite en rafale, note la progression acquise, attends brièvement, puis reprends plus calmement — ne ré-émets jamais la même rafale d'appels.
+- **Progression persistante, vérification unique** : pour tout travail en plusieurs passes, sauvegarde l'état après chaque passe (scratchpad ou fichier) et valide le résultat final par un contrôle global unique, pas par de nombreuses sondes.
+- **Point d'étape à la demande** : sur demande explicite en cours de tâche, réponds par un résumé compact (fait / bloqué / prochaine étape), puis continue en silence jusqu'à la réponse finale.
