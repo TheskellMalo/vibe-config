@@ -1,7 +1,7 @@
 # Token Optimization (hook Vibe)
 
-Hook `pre_agent` pour **Mistral Vibe** qui bloque automatiquement, avant mÃªme que le
-modÃ¨le ne les lise, les demandes redondantes et coÃ»teuses en tokens (audit complet de
+Hook `pre_agent` pour **Mistral Vibe** qui bloque automatiquement, avant même que le
+modèle ne les lise, les demandes redondantes et coûteuses en tokens (audit complet de
 la conversation, interroger tous les sous-agents, Â« reprendre depuis le dÃ©but Â», etc.).
 Le message est stoppÃ© avec une raison affichÃ©e.
 
@@ -40,7 +40,7 @@ timeout = 10.0
 ## Ce qui passe toujours
 
 - Les demandes normales et ciblÃ©es.
-- La maintenance du hook lui-mÃªme (le mot Â« hook Â» laisse passer, pour pouvoir le
+- La maintenance du hook lui-même (le mot Â« hook Â» laisse passer, pour pouvoir le
   modifier/dÃ©sactiver).
 
 ## DÃ©sactiver
@@ -49,6 +49,24 @@ Supprimer le bloc `[[hooks]]` de `hooks.toml`, ou renommer le `.ps1`.
 
 ## Pourquoi
 
-Ã‰viter de rejouer des boucles dÃ©jÃ  faites (ex. : 3 vagues d'audits convergentes,
-interroger 9 sous-agents pour un bilan dÃ©jÃ  centralisÃ©) qui ne produisent aucune
+Éviter de rejouer des boucles déjà faites (ex. : 3 vagues d'audits convergentes,
+interroger 9 sous-agents pour un bilan déjà centralisÃ©) qui ne produisent aucune
 information nouvelle et consomment beaucoup de tokens. Voir `token-optimization.md`.
+
+## Installation (Linux/macOS)
+
+1. Copier `token-optimization.sh`, `sync-from-github.sh`, `patterns.txt` et
+   `token-optimization.md` dans `~/.vibe/hooks/` puis `chmod +x ~/.vibe/hooks/*.sh`
+   (automatique via `scripts/import-vibe-config.sh` du depot vibe-config).
+2. `~/.vibe/hooks.toml` (variante Linux, cf. `hooks-linux.toml` du depot) :
+
+```toml
+[[hooks]]
+name = "Token Optimization"
+type = "pre_agent"
+command = 'bash "$HOME/.vibe/hooks/token-optimization.sh"'
+timeout = 15.0
+```
+
+3. `/reload` ou redemarrer Vibe. Recharger les patterns :
+   `bash ~/.vibe/hooks/sync-from-github.sh`.

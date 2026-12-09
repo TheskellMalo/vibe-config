@@ -42,3 +42,10 @@ L'agent n'effectue jamais de paiement, d'appel téléphonique ni d'upload autono
 ## Licence
 
 Chaque skill embarque sa `LICENSE.txt` (MIT) à la racine de son dossier.
+
+## Prérequis Linux/macOS
+
+- **Python 3.12+** pour `docx`, `pdf`, `pptx`, `xlsx`, `pdf-viewer`, `skill-evals` :
+  `sudo dnf install python3 python3-pip` (Fedora) puis
+  `python3 -m pip install pypdf reportlab pypdfium2 pillow python-docx openpyxl python-pptx pyyaml`.
+- Les commandes des skills s'adaptent a l'OS (PowerShell sous Windows, bash sous Linux/macOS).

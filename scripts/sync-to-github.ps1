@@ -19,7 +19,7 @@ function Copy-ToClone([string]$src, [string]$rel) {
   Set-Content -Path $dest -Value $txt -Encoding utf8 -NoNewline
 }
 
-foreach ($it in @('config.toml', 'hooks.toml', 'ui_startup_config.json', 'trusted_folders.toml')) {
+foreach ($it in @('AGENTS.md', 'config.toml', 'hooks.toml', 'ui_startup_config.json', 'trusted_folders.toml')) {
   Copy-ToClone (Join-Path $VibeHome $it) $it
 }
 foreach ($f in (Get-ChildItem (Join-Path $VibeHome 'hooks') -File -ErrorAction SilentlyContinue)) {

@@ -98,3 +98,15 @@ Résultats mesurés (53 skills, `skills/` v3 vs zip v1) :
 - Les 2 skills du registre en ligne (`candidature-automation`, `notion-conventions`) sont
   volontairement laissés tels quels (ne pas rééditer les skills registre à la main).
 - Rollback : branche `backup/pre-code-mode-2026-12-08` (commit `2bc1f5d`).
+
+### Équivalents Linux/macOS (audit §2)
+
+```bash
+cd ~/.vibe/skills   # ou skills/ dans ce depot
+# taille de chaque SKILL.md :
+find . -name SKILL.md -printf '%s %p\n' | sort -rn | head
+# cout total (corps) : somme des tailles / 4 ~ tokens
+find . -name SKILL.md -printf '%s\n' | awk '{s+=$1} END {print s, s/4}'
+# referents casses : liens references|scripts|assets + test d'existence
+grep -rnoE '(references|scripts|assets)/[A-Za-z0-9._-]+' --include=SKILL.md . | sort -u
+```

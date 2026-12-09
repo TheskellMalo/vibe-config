@@ -20,7 +20,7 @@ function Copy-Item-Templated([string]$src, [string]$dest) {
   Set-Content -Path $dest -Value $txt -Encoding utf8 -NoNewline
 }
 
-$items = @('config.toml', 'hooks.toml', 'ui_startup_config.json', 'trusted_folders.toml')
+$items = @('AGENTS.md', 'config.toml', 'hooks.toml', 'ui_startup_config.json', 'trusted_folders.toml')
 foreach ($it in $items) { Copy-Item-Templated (Join-Path $CloneDir $it) (Join-Path $VibeHome $it) }
 
 # hooks/ top-level files
