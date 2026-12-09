@@ -11,12 +11,13 @@ function Template([string]$txt) {
   return $txt.Replace($profile.Replace('\', '\\'), '__USERPROFILE_ESC__').Replace($profile, '__USERPROFILE__').Replace($profile.Replace('\', '/'), '__USERPROFILE_FWD__')
 }
 function Copy-ToClone([string]$src, [string]$rel) {
-  $txt = Get-Content $src -Raw
+  $txt = Get-Content $src -Raw -Encoding UTF8 # decodage UTF-8 explicite (sans cela, PS 5.1 relit en cp1252 -> mojibake)
   $txt = Template $txt
   $dest = Join-Path $CloneDir $rel
   $dir = Split-Path $dest -Parent
   if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-  Set-Content -Path $dest -Value $txt -Encoding utf8 -NoNewline
+  # UTF-8 sans BOM obligatoire : Set-Content -Encoding utf8 (PS 5.1) ecrit un BOM dans le depot
+  [IO.File]::WriteAllText($dest, $txt, [Text.UTF8Encoding]::new($false))
 }
 
 foreach ($it in @('AGENTS.md', 'config.toml', 'hooks.toml', 'ui_startup_config.json', 'trusted_folders.toml')) {
