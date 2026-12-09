@@ -69,7 +69,7 @@ L'import n'est **jamais** un simple copier-coller. Le clonage de la configuratio
 | `reports/2026-12-07-analyse-conversations-discussion.md` | `4b75f2e92bad` | 4049 | non (documentation) |
 | `tools/analyze-journals.js` | `22e568598ec5` | 7418 | non (documentation) |
 | `manifest.toml` | `02586102a7f1` | 2437 | outil (source des fichiers gérés) |
-| `.github/workflows/ci.yml` | `f28121a0aca8` | 6561 | outil (CI, jamais déployé) |
+| `.github/workflows/ci.yml` | `cf16cb429d35` | 6561 | outil (CI, jamais déployé) |
 | `scripts/import-vibe-config.ps1` | `6894359d704b` | 7646 | outil |
 | `scripts/import-vibe-config.sh` | `6d83afdebc14` | 5616 | outil |
 | `scripts/sync-to-github.ps1` | `a33e7f57be47` | 7915 | outil |
