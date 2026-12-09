@@ -14,9 +14,10 @@ embarqué hors-ligne. L'ancien dépôt `vibe-token-optimization` a été fusionn
 
 ## Analyse mesurée des conversations (2026-12-07, dossier `G:\Projet\Discussion`)
 
-Outil : `tools/analyze-journals.js` (parse tous les journals Vibe de
-`~/.vibe/logs/session/unified/*/journal/*.jsonl`). Rapport complet :
-`reports/2026-12-07-analyse-conversations-discussion.md`.
+Outil : `tools/analyze-journals.js`, dans le clone du dépôt `vibe-config` (parse
+tous les journals Vibe de `~/.vibe/logs/session/unified/*/journal/*.jsonl`). Rapport
+complet : `reports/2026-12-07-analyse-conversations-discussion.md` (dépôt
+`vibe-config`).
 
 Chiffres clés (34 sessions dont 20 sous-agents, 562 appels LLM, 23 messages utilisateur) :
 
@@ -73,7 +74,8 @@ Chiffres clés (34 sessions dont 20 sous-agents, 562 appels LLM, 23 messages uti
 - « Interroger tous les sous-agents pour leur bilan » → bilan déjà centralisé ici.
 - « Reprendre la conversation depuis le début » / « liste toutes tes actions » /
   « analyse toutes les conversations » → rejouer l'historique = pur coût, aucune
-  information nouvelle (le rapport d'analyse existe dans `reports/`).
+  information nouvelle (le rapport d'analyse existe dans `reports/` du dépôt
+`vibe-config`).
 - Re-synchroniser le dossier d'installation (addons/extensions) après chaque micro-édition
   → un seul sync à la fin de la série d'éditions.
 - Tester les deux formats de zip (manifest à la racine vs dossier englobant) →
@@ -97,4 +99,4 @@ Chiffres clés (34 sessions dont 20 sous-agents, 562 appels LLM, 23 messages uti
 
 Avant toute grosse demande (audit, multi-agents, rétrospective, analyse d'historique) :
 se demander si l'information existe déjà. Si oui → lire le résumé existant
-(ce fichier, `reports/`), ne pas refaire la boucle.
+(ce fichier, `reports/` du dépôt `vibe-config`), ne pas refaire la boucle.
