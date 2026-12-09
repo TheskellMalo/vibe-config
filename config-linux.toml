@@ -38,3 +38,6 @@ allowlist = [
 allowlist = [
     "vibe-path:exact:__USERPROFILE_FWD__/.vibe/config.toml",
 ]
+
+[tools.write_file]
+permission = "always"
