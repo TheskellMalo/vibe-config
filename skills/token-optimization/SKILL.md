@@ -37,3 +37,13 @@ Goal: keep the context window rich in *signal*, poor in *noise*. Apply these in 
 
 ## 8. Delegate to shrink the main context
 - Spawn a child agent (`tools.agents.spawn`) for self-contained subtasks (searches across many files, reviews, migrations): the child's transcript stays out of yours; you keep only its summary. Use it when a subtask would flood context.
+
+## 9. Session lessons (general, from real blockers)
+- **Never inline code in shell one-liners** (`node -e`, `powershell -Command`): quoting (`&&`, `||`, `"`, parentheses) breaks parsing and costs a full turn per failure. Write the script to a file first, run the file.
+- **Never let a heavy output enter context**: redirect to a file, then grep/slice only the lines that matter. Applies to listings, logs, JSON dumps, outlines.
+- **Grep before reading**: locate the range with `Select-String`/`grep`, then `read_file` only that range — never read a large file end-to-end twice.
+- **Validate before overwriting a cache**: compute derived values (page counts, ref maps) into a temp file, compare, only then replace. A wrong cache costs a restore turn.
+- **One verification pass per build/task**: a single script that prints the global verdict (counts, failures, key checks), not many small probes.
+- **Images are expensive**: render only the one page that must be eyeballed; never re-read images already seen.
+- **Reuse before recompute**: if a run's result is already known and nothing changed, don't re-run it.
+- **Batch independent calls in one block; batch all blocking questions in one `ask_user_question`.**
