@@ -35,7 +35,7 @@ Every response, whole session, until user says "stop caveman" or "normal mode".
 3. Every not/never/no/only present? Every code span, path, number, error verbatim?
 4. Any sentence with two readings? Make it a full sentence.
 
-## caveman-vibe compress (TokenOPT, non destructif)
+## caveman-vibe compress (non destructif)
 
 Adapted from caveman-compress for Vibe: no external provider call — the agent compresses directly with its own file tools.
 

@@ -78,31 +78,7 @@ moj = 1
 # L'import copie TOUS les fichiers top-level de hooks/ : cette liste ne pilote que verify.
 
 [[hook]]
-name = "patterns.txt"
-ph_pre = 2
-ph_post = 0
-moj = 1
-
-[[hook]]
-name = "tokenopt.sh"
-ph_pre = 2
-ph_post = 0
-moj = 1
-
-[[hook]]
-name = "tokenopt-trim.sh"
-ph_pre = 2
-ph_post = 0
-moj = 1
-
-[[hook]]
 name = "config-guard.sh"
-ph_pre = 2
-ph_post = 0
-moj = 1
-
-[[hook]]
-name = "tokenopt.md"
 ph_pre = 2
 ph_post = 0
 moj = 1
@@ -123,3 +99,6 @@ path = "skills-registry-cache/store"
 
 [[dir]]
 path = "hooks/tools"
+
+[[dir]]
+path = "knowledge"

@@ -1,4 +1,4 @@
-active_model = "mistral-large-4-0"
+active_model = "zai-glm-5-3"
 theme = "auto"
 applied_migrations = [
     "bash_read_only_defaults_v1",
@@ -8,17 +8,23 @@ enabled_plugins = [
 ]
 voice_mode_enabled = true
 
-[models."mistral-medium-3.5"]
+[[models]]
 name = "mistral-medium-3.5"
 provider = "mistral"
 alias = "mistral-medium-3.5"
 thinking = "high"
 
-[models."mistral-large-4-0"]
+[[models]]
 name = "mistral-large-4-0"
 provider = "mistral"
 alias = "mistral-large-4-0"
 thinking = "high"
+
+[[models]]
+name = "zai-glm-5-3"
+provider = "mistral"
+alias = "zai-glm-5-3"
+thinking = "max"
 
 [tools.bash]
 allowlist_extra = [

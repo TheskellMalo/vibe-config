@@ -4,9 +4,7 @@
 
 ## Fichiers
 
-- `patterns.txt` — patterns de blocage, un regex par ligne (éditable).
-- `reports/` — tests et analyses.
-- `tools/` — logique Python des hooks.
+- `tools/` — logique Python des hooks (config_guard.py pour le hook ConfigGuard).
 
 ## Notes
 
