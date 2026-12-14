@@ -1,11 +1,13 @@
-active_model = "zai-glm-5-3"
-theme = "flexoki"
+active_model = "mistral-large-4-0"
+theme = "auto"
 applied_migrations = [
     "bash_read_only_defaults_v1",
 ]
 enabled_plugins = [
     "vibe-security",
 ]
+default_approval_policy = "auto-approve"
+voice_mode_enabled = true
 
 [[models]]
 thinking = "high"
@@ -18,6 +20,14 @@ alias = "mistral-large-4-0"
 [[models]]
 thinking = "max"
 alias = "zai-glm-5-3"
+
+[[models]]
+thinking = "max"
+alias = "zai-glm-5-3-flash"
+
+[[models]]
+thinking = "max"
+alias = "deepseek-v4-1-flash-1017"
 
 [tools.bash]
 allowlist_extra = [
