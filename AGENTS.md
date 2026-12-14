@@ -25,3 +25,15 @@ Si une action de l'utilisateur est indispensable pour débloquer le traitement e
 - **Reprise résiliente** : si une source échoue ou rate-limite en rafale, note la progression acquise, attends brièvement, puis reprends plus calmement — ne ré-émets jamais la même rafale d'appels.
 - **Progression persistante, vérification unique** : pour tout travail en plusieurs passes, sauvegarde l'état après chaque passe (scratchpad ou fichier) et valide le résultat final par un contrôle global unique, pas par de nombreuses sondes.
 - **Point d'étape à la demande** : sur demande explicite en cours de tâche, réponds par un résumé compact (fait / bloqué / prochaine étape), puis continue en silence jusqu'à la réponse finale.
+
+
+## Dépôt vibe-config — suivi des repos adaptés à Vibe (lu à l'ouverture de ce dépôt)
+
+Liste de liaison avec les dépôts GitHub dont les skills ont été adaptés à Vibe (détails et historique dans `knowledge/harness-vibe-adaptation/registre-conversions.md`) :
+
+| Dépôt source | SHA de référence | Skills adaptés | Dernier contrôle |
+|---|---|---|---|
+| `JuliusBrussee/caveman` | `c5fea1e` | 21 skills `*-vibe` | 2026-12-14 |
+| `anthropics/skills` | `8a1541c` | 4 skills `*-vibe` | 2026-12-14 |
+
+Règle de contrôle : à la lecture de ce dépôt, si le dernier contrôle date de plus de 7 jours, comparer le SHA HEAD de chaque dépôt source au SHA de référence (1 appel API par dépôt, rien sinon). Si un dépôt a évolué : répondre en une seule ligne (« Mises à jour détectées sur `<dépôt>` — les skills adaptés nécessitent une mise à jour »), lire le knowledge `~/.vibe/knowledge/harness-vibe-adaptation/` (KNOWLEDGE.md + registre), convertir le delta en skills `-vibe`, mettre à jour le registre (nouveau SHA + date), puis valider et pousser sur ce dépôt (commit sur `main`, historique conservé).
