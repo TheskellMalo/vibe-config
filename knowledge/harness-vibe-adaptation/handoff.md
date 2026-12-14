@@ -2,7 +2,7 @@
 
 Document de passation de contrôle : tout agent qui reçoit ce handoff peut prendre le relais sans relire la conversation d'origine. Dernière mise à jour : 2026-12-14 (reprise après incident session 0b41afc9 : validation conversion 1 + livraison `caveman-vibe` via demande de fusion #1).
 
-> **Emplacement** : `~/.vibe/knowledge/harness-vibe-adaptation/KNOWLEDGE.md` (méthode, version autonome) ; registre et handoff à côté dans `~/.vibe/knowledge/`. Ancien miroir `code-attachments/` supprimé le 2026-12-14 ; l'arbre plugin `~/.vibe/plugins/harness-vibe-adaptation/` a été aplati vers `~/.vibe/knowledge/` le 2026-12-14 (plus de chargement auto dans les sessions — le knowledge se lit sur demande).
+> **Emplacement** : `~/.vibe/knowledge/harness-vibe-adaptation/` contient `KNOWLEDGE.md` (méthode), `registre-conversions.md` et ce `handoff.md`. Sujet frère : `~/.vibe/knowledge/preferences/`. Ancien miroir `code-attachments/` supprimé le 2026-12-14.
 
 ## 1. Mission
 
