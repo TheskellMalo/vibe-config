@@ -1,7 +1,6 @@
 #!/bin/bash
 # validate-vibe-config.sh — valide la config ~/.vibe apres import ou adaptation de skill.
-# Usage : bash /mnt/c/vibe-scripts/validate-vibe-config.sh [--tests]
-#   --tests : lance aussi la suite hooks/tools/test_tokenopt.py
+# Usage : bash /mnt/c/vibe-scripts/validate-vibe-config.sh
 # Verifie : TOML/JSON, schema officiel config.toml, hooks references, regles
 # d'adaptation (CRLF, frontmatter SKILL.md, py_compile), smoke test live des hooks
 # pre_agent avec le VRAI format de payload (user_content).
@@ -142,10 +141,6 @@ if os.path.exists(os.path.join(vibe, "hooks.toml")):
 sys.exit(rc)
 PYEOF
 [ $? -ne 0 ] && rc=1
-
-if [ "${1:-}" = "--tests" ]; then
-  python3 "$VIBE/hooks/tools/test_tokenopt.py" || rc=1
-fi
 
 if [ $rc -eq 0 ]; then echo "VALIDATION GLOBALE: OK"; else echo "VALIDATION GLOBALE: ECHEC"; fi
 exit $rc

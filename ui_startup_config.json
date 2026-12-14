@@ -317,11 +317,6 @@
       "origin": "user"
     },
     {
-      "name": "tokenopt",
-      "description": "Voix TokenOPT et méthode d'optimisation du contexte : réponse d'abord, zéro fioritures, chaque fait technique verbatim, plus la prévention (lecture ciblée, batch, délégation, scratchpad) pour dépenser moins de tokens. A charger pour des réponses économes (/tokenopt, \"mode caveman\", \"sois bref\", \"moins de tokens\") et au début des tâches à fort volume (gros fichiers, nombreuses sorties, contexte saturé). Reste actif jusqu'à \"stop tokenopt\" ou \"mode normal\". Le hook pre_agent \"TokenOPT Voice\" injecte les règles de voix à chaque tour selon le mode actif (~/.vibe/hooks/.tokenopt-mode) ; le hook post_tool \"TokenOPT Trim\" compresse déjà les grosses sorties de bash/process/run_typescript. Fusionne l'ancien skill token-optimization (2026-12-14).\n",
-      "origin": "user"
-    },
-    {
       "name": "variance-analysis",
       "description": "Decompose financial variances into drivers with narrative explanations and waterfall analysis. Use when analyzing budget vs. actual, period-over-period changes, revenue or expense variances, or preparing variance commentary for leadership.",
       "origin": "user"
