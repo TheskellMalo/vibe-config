@@ -17,9 +17,8 @@ final demandé, de façon concise et peu verbeuse.
 ## Historique
 
 - 2026-12-13 21:06 : création du hook et du script `concise-responses.ps1`.
-  Chemin sur-échappé dans `hooks.toml` (`C:\\\\Users\\\\...`, 4 antislashs au lieu
-  de 2, contre 2 pour « Token Optimization ») : à corriger, puis `/reload` dans Vibe,
-  car un `hooks.toml` modifié nécessite un rechargement.
+- 2026-12-14 : chemin sur-échappé corrigé dans `hooks.toml` (2 antislashs, comme
+  « Token Optimization ») ; un `/reload` dans Vibe suffit à activer le hook.
 - 2026-12-14 : la règle est aussi enregistrée durablement dans les préférences
   Knowledge de TheSkell (« Concision des réponses »), donc active dans toutes les
   conversations, même sans le hook local (mobile, autre client).
