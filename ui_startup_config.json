@@ -1,7 +1,7 @@
 {
   "schemaVersion": 10,
-  "serverVersion": "3.2.1",
-  "theme": "flexoki",
+  "serverVersion": "3.2.3",
+  "theme": "auto",
   "disableWelcomeBannerAnimation": false,
   "disableSelectionAnimation": false,
   "autocopyToClipboard": true,
@@ -10,8 +10,8 @@
   "fileWatcherForAutocomplete": true,
   "cursorBlink": true,
   "showDangerousDirectoryWarning": true,
-  "activeModel": "GLM 5.3 (Mistral Hosted)[max]",
-  "activeModelDisplayName": "GLM 5.3 (Mistral Hosted)",
+  "activeModel": "Mistral Large 4[high]",
+  "activeModelDisplayName": "Mistral Large 4",
   "imagesSupported": true,
   "defaultAgent": "default",
   "agents": [
@@ -28,7 +28,7 @@
       "agentType": "subagent"
     }
   ],
-  "defaultApprovalPolicy": "smart-approve",
+  "defaultApprovalPolicy": "auto-approve",
   "approvalPolicies": [
     {
       "name": "ask",
@@ -247,6 +247,11 @@
       "origin": "user"
     },
     {
+      "name": "pdf",
+      "description": "Use for anything with PDFs: read/extract text/tables, merge, split, rotate, watermark, create, fill forms, encrypt/decrypt, extract images, OCR scanned PDFs. Trigger on any mention of a .pdf file or a request to produce one.",
+      "origin": "user"
+    },
+    {
       "name": "pdf-annotate",
       "description": "Use when the user wants to collaboratively annotate a PDF — highlight, underline, strikethrough, notes, freetext, shapes, stamps or images — e.g. \"/pdf-annotate [path-or-url]\". Proposes batches of 3-5 annotations approved via ask_user_question, applies them with ../pdf-viewer/scripts/pdf_tools.py annotate, verifies each batch by rendering pages to PNG read with read_file.",
       "origin": "user"
@@ -269,11 +274,6 @@
     {
       "name": "pdf-viewer",
       "description": "Use when the user wants to open, view, annotate, fill, or sign an existing PDF (local file, arXiv paper, or direct PDF URL) and review the result visually: browser.open in the user's own browser plus local edits via scripts/pdf_tools.py (text, fields, render, fill, annotate, sign). Not for pure summarization — use read_file. Slash shortcuts: /pdf-open, /pdf-annotate, /pdf-fill-form, /pdf-sign.",
-      "origin": "user"
-    },
-    {
-      "name": "pdf",
-      "description": "Use for anything with PDFs: read/extract text/tables, merge, split, rotate, watermark, create, fill forms, encrypt/decrypt, extract images, OCR scanned PDFs. Trigger on any mention of a .pdf file or a request to produce one.",
       "origin": "user"
     },
     {
@@ -341,5 +341,7 @@
   "narratorEnabled": false,
   "enableUpdateChecks": true,
   "enableSystemTrustStore": true,
-  "cachedAt": 1796810158
+  "sharedAppServer": false,
+  "sharedAppServerEnforced": false,
+  "cachedAt": 1797210751
 }
