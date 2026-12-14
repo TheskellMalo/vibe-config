@@ -1,9 +1,17 @@
-# User-level hooks for Mistral Vibe — variante Linux/macOS (pendant de hooks.toml, Windows).
+# User-level hooks for Mistral Vibe — variante Linux/macOS (pendant de hooks-windows-wsl.toml).
 # Installe comme ~/.vibe/hooks.toml par scripts/import-vibe-config.sh.
 
 [[hooks]]
-name = "Token Optimization"
+name = "TokenOPT"
 type = "pre_agent"
-command = 'bash "__USERPROFILE_FWD__/.vibe/hooks/token-optimization.sh"'
+command = 'bash "__USERPROFILE_FWD__/.vibe/hooks/tokenopt.sh"'
 timeout = 15.0
-description = "Bloque les demandes redondantes couteuses en tokens (audit retrospectif complet, interroger tous les sous-agents, reprendre depuis le debut, analyser toutes les conversations, lister toutes les actions). Patterns: patterns.txt a cote du script (source unique : hooks/patterns.txt du depot vibe-config) + fallback embarque. Memoire: ~/.vibe/hooks/token-optimization.md."
+description = "TokenOPT (pre_agent unifie, fusion 2026-12-14 des hooks 'Token Optimization' + 'TokenOPT Voice') : 1) bloque les demandes redondantes couteuses en tokens via patterns.txt + fallback embarque, bypass maintenance (hook/desactiv/tokenopt) ; 2) sinon injecte les regles de voix (skill caveman, regle TheSkell incluse) selon le mode (.tokenopt-mode : full/ultra/off). Logique : hooks/tools/tokenopt.py. Fail open."
+
+[[hooks]]
+name = "TokenOPT Trim"
+type = "post_tool"
+match = "re:.*bash|process_.*|.*run_typescript"
+command = 'bash "__USERPROFILE_FWD__/.vibe/hooks/tokenopt-trim.sh"'
+timeout = 20.0
+description = "TokenOPT Trim (post_tool) : compresse tool_output_text au-dela de 4000 caracteres (tete + lignes decisives + queue) via decision=deny. JSON valide jamais tronque, sortie jamais plus longue que l'entree. Fail open."

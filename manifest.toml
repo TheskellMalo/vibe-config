@@ -11,8 +11,8 @@
 # Drapeaux :
 #   tpl     = 1 : templating des placeholders __USERPROFILE* a l'import et au sync ;
 #   ph_pre  = placeholders dans le depot : 0 interdits / 1 attendus / 2 optionnels ;
-#   ph_post = placeholders dans ~/.vibe apres import : 0 interdits (toujours 0 ici) ;
-#   moj     = controle mojibake cp1252 : 1 oui / 0 non (ui_startup_config.json : cache UI exempt).
+#   ph_post = placeholders dans ~/.vibe apres import : 0 interdits ;
+#   moj     = controle mojibake cp1252 : 1 oui / 0 non.
 
 version = 1
 
@@ -40,13 +40,13 @@ moj = 1
 win = "hooks.toml"
 linux = "hooks-linux.toml"
 dest = "hooks.toml"
-tpl = 1
-ph_pre = 1
+tpl = 0
+ph_pre = 0
 ph_post = 0
 moj = 1
 
-# Variante Windows+WSL de hooks.toml (deployee telle quelle, reference ;
-# import-vibe-config.ps1 la choisit comme source de hooks.toml quand WSL est present).
+# Variante Windows+WSL de hooks.toml (copiee telle quelle ; l'import la choisit comme
+# source de hooks.toml quand WSL est present).
 [[file]]
 win = "hooks-windows-wsl.toml"
 linux = "hooks-windows-wsl.toml"
@@ -84,19 +84,19 @@ ph_post = 0
 moj = 1
 
 [[hook]]
-name = "token-optimization.ps1"
+name = "tokenopt.sh"
 ph_pre = 2
 ph_post = 0
 moj = 1
 
 [[hook]]
-name = "token-optimization.md"
+name = "tokenopt-trim.sh"
 ph_pre = 2
 ph_post = 0
 moj = 1
 
 [[hook]]
-name = "token-optimization.sh"
+name = "tokenopt.md"
 ph_pre = 2
 ph_post = 0
 moj = 1
@@ -114,3 +114,6 @@ path = "skills"
 
 [[dir]]
 path = "skills-registry-cache/store"
+
+[[dir]]
+path = "hooks/tools"

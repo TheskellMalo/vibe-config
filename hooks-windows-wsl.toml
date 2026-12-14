@@ -1,20 +1,21 @@
-# User-level hooks for Mistral Vibe — variante Windows + WSL.
-# Deployee comme ~/.vibe/hooks.toml par scripts/import-vibe-config.ps1 quand WSL est detecte.
-#
-# Pourquoi bash et pas powershell : sur un hote Windows dont l'outil bash est WSL
-# (Git Bash absent), le harness Vibe spawn les hooks via /bin/bash (WSL). Une commande
-# "powershell ..." echoue alors avec "/bin/bash: line 1: powershell: command not found".
-#
-# Pourquoi un chemin SANS espace ni guillemets : un chemin /mnt/c/Users/<nom avec
-# espace>/... fait echouer la commande sous cmd.exe (guillemets mal relus, exit 127).
-# On passe par le symlink sans espace /mnt/c/vibe-hooks -> %USERPROFILE%\.vibe\hooks,
-# cree par scripts/import-vibe-config.ps1 (wsl.exe ln -sfn ...).
-#
-# Apres toute modification de hooks.toml : /reload ou redemarrage de Vibe requis.
+# User-level hooks for Mistral Vibe.
+# Sur ce poste (hote Windows, pas de Git Bash), Vibe spawn les hooks via cmd.exe,
+# qui ne gere pas les guillemets autour d'un chemin contenant un espace
+# ("Arnaud Mallard") -> exit 127, erreur affichee a chaque tour.
+# Fix : chemin SANS espace via le symlink /mnt/c/vibe-hooks -> ~/.vibe/hooks,
+# et commande sans guillemets (valide sous cmd.exe, PowerShell, /bin/sh et bash).
 
 [[hooks]]
-name = "Token Optimization"
+name = "TokenOPT"
 type = "pre_agent"
-command = 'bash /mnt/c/vibe-hooks/token-optimization.sh'
+command = 'bash /mnt/c/vibe-hooks/tokenopt.sh'
 timeout = 15.0
-description = "Bloque les demandes redondantes couteuses en tokens (audit retrospectif complet, interroger tous les sous-agents, reprendre depuis le debut, analyser toutes les conversations, lister toutes les actions). Patterns: patterns.txt a cote du script (source unique : hooks/patterns.txt du depot vibe-config) + fallback embarque. Memoire: ~/.vibe/hooks/token-optimization.md."
+description = "TokenOPT (pre_agent unifie, fusion 2026-12-14 des hooks 'Token Optimization' + 'TokenOPT Voice') : 1) bloque les demandes redondantes couteuses en tokens (audit retrospectif complet, interroger tous les sous-agents, reprendre depuis le debut, analyser toutes les conversations, lister toutes les actions) via patterns.txt a cote du script + fallback embarque, avec bypass maintenance (hook/desactiv/tokenopt) ; 2) sinon injecte les regles de voix (adaptation Vibe du skill caveman, regle TheSkell incluse) selon le mode actif (flag .tokenopt-mode : full/ultra/off ; 'stop tokenopt', 'ultra' dans le prompt). Logique : hooks/tools/tokenopt.py + tokenopt_voice.py. Fail open."
+
+[[hooks]]
+name = "TokenOPT Trim"
+type = "post_tool"
+match = "re:.*bash|process_.*|.*run_typescript"
+command = 'bash /mnt/c/vibe-hooks/tokenopt-trim.sh'
+timeout = 20.0
+description = "TokenOPT : adaptation Vibe du 'read less' (trim-2) de caveman. Compresse tool_output_text au-dela de 4000 caracteres (tete + lignes decisives : erreurs, warnings, rc!=0, chemins + queue) pour reduire les tokens d'input. Remplace la sortie via decision=deny (post_tool). Logique : hooks/tools/tokenopt_trim.py + tokenopt_trim_lib.py. Fail open."

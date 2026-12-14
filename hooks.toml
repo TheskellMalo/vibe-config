@@ -1,16 +1,5 @@
 # User-level hooks for Mistral Vibe — variante Windows native (PowerShell, sans WSL).
-# ATTENTION : si WSL est installe et que l'outil bash de Vibe passe par WSL (pas de Git
-# Bash), le harness execute les hooks via /bin/bash : cette commande powershell echoue
-# alors a chaque tour ("/bin/bash: line 1: powershell: command not found", warning affiche,
-# hook inactif). Dans ce cas scripts/import-vibe-config.ps1 deploie la variante
-# hooks-windows-wsl.toml (bash + chemin sans espace via le symlink /mnt/c/vibe-hooks).
-# Apres toute modification de hooks.toml : /reload ou redemarrage de Vibe requis
-# (les hooks sont lus au demarrage, pas de rechargement a chaud).
-# User-level hooks for Mistral Vibe.
-
-[[hooks]]
-name = "Token Optimization"
-type = "pre_agent"
-command = 'powershell -NoProfile -ExecutionPolicy Bypass -File "__USERPROFILE_ESC__\\.vibe\\hooks\\token-optimization.ps1"'
-timeout = 15.0
-description = "Bloque les demandes redondantes couteuses en tokens (audit retrospectif complet, interroger tous les sous-agents, reprendre depuis le debut, analyser toutes les conversations, lister toutes les actions). Patterns: patterns.txt a cote du script (source unique : hooks/patterns.txt du depot vibe-config) + fallback embarque. Memoire: ~/.vibe/hooks/token-optimization.md."
+# RETRAITEE le 2026-12-14 : les scripts .ps1 des hooks ont ete retires. Les hooks
+# tokenopt tournent sous bash (WSL) ; sans WSL, bash est absent et aucun hook ne peut
+# tourner. Ce fichier reste (commentaires seulement) pour compatibilite du manifest.toml.
+# Variante active : hooks-windows-wsl.toml.
