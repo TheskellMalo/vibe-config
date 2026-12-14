@@ -74,3 +74,27 @@ timeout = 15.0
 Les patterns vivent dans `patterns.txt` (source unique : `hooks/patterns.txt` du dépôt
 `vibe-config`, déployé par `scripts/import-vibe-config.*`). L'ancien dépôt séparé
 `vibe-token-optimization` a été fusionné ici le 2026-12-09.
+
+## Installation (Windows + WSL)
+
+Sur un poste Windows où l'outil bash de Vibe passe par **WSL** (Git Bash non installé),
+le harness exécute les commandes de hooks via `/bin/bash`, pas via PowerShell :
+
+- `powershell ...` échoue alors à chaque tour avec `/bin/bash: line 1: powershell: command not found` (warning affiché, hook inactif) ;
+- un chemin contenant un **espace** (`/mnt/c/Users/<nom avec espace>/...`) casse sous `cmd.exe` → exit 127 ;
+- les hooks sont lus au démarrage : après toute modif de `hooks.toml`, faire `/reload` ou redémarrer Vibe.
+
+`scripts/import-vibe-config.ps1` détecte WSL, crée le symlink sans espace
+`/mnt/c/vibe-hooks -> %USERPROFILE%\.vibe\hooks` et déploie `hooks-windows-wsl.toml` :
+
+```toml
+[[hooks]]
+name = "Token Optimization"
+type = "pre_agent"
+command = 'bash /mnt/c/vibe-hooks/token-optimization.sh'
+timeout = 15.0
+```
+
+Sans WSL, la variante PowerShell (`hooks.toml`) reste correcte.
+Pour un processus Vibe déjà lancé avec l'ancienne commande : shim `powershell` dans
+`~/.local/bin` (WSL) qui traduit `-File C:\...\x.ps1` en `bash /mnt/.../x.sh`.

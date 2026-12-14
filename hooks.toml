@@ -1,3 +1,11 @@
+# User-level hooks for Mistral Vibe — variante Windows native (PowerShell, sans WSL).
+# ATTENTION : si WSL est installe et que l'outil bash de Vibe passe par WSL (pas de Git
+# Bash), le harness execute les hooks via /bin/bash : cette commande powershell echoue
+# alors a chaque tour ("/bin/bash: line 1: powershell: command not found", warning affiche,
+# hook inactif). Dans ce cas scripts/import-vibe-config.ps1 deploie la variante
+# hooks-windows-wsl.toml (bash + chemin sans espace via le symlink /mnt/c/vibe-hooks).
+# Apres toute modification de hooks.toml : /reload ou redemarrage de Vibe requis
+# (les hooks sont lus au demarrage, pas de rechargement a chaud).
 # User-level hooks for Mistral Vibe.
 
 [[hooks]]

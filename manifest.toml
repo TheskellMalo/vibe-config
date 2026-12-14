@@ -45,6 +45,17 @@ ph_pre = 1
 ph_post = 0
 moj = 1
 
+# Variante Windows+WSL de hooks.toml (deployee telle quelle, reference ;
+# import-vibe-config.ps1 la choisit comme source de hooks.toml quand WSL est present).
+[[file]]
+win = "hooks-windows-wsl.toml"
+linux = "hooks-windows-wsl.toml"
+dest = "hooks-windows-wsl.toml"
+tpl = 0
+ph_pre = 0
+ph_post = 0
+moj = 1
+
 [[file]]
 win = "ui_startup_config.json"
 linux = "ui_startup_config.json"

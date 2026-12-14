@@ -1,0 +1,20 @@
+# User-level hooks for Mistral Vibe — variante Windows + WSL.
+# Deployee comme ~/.vibe/hooks.toml par scripts/import-vibe-config.ps1 quand WSL est detecte.
+#
+# Pourquoi bash et pas powershell : sur un hote Windows dont l'outil bash est WSL
+# (Git Bash absent), le harness Vibe spawn les hooks via /bin/bash (WSL). Une commande
+# "powershell ..." echoue alors avec "/bin/bash: line 1: powershell: command not found".
+#
+# Pourquoi un chemin SANS espace ni guillemets : un chemin /mnt/c/Users/<nom avec
+# espace>/... fait echouer la commande sous cmd.exe (guillemets mal relus, exit 127).
+# On passe par le symlink sans espace /mnt/c/vibe-hooks -> %USERPROFILE%\.vibe\hooks,
+# cree par scripts/import-vibe-config.ps1 (wsl.exe ln -sfn ...).
+#
+# Apres toute modification de hooks.toml : /reload ou redemarrage de Vibe requis.
+
+[[hooks]]
+name = "Token Optimization"
+type = "pre_agent"
+command = 'bash /mnt/c/vibe-hooks/token-optimization.sh'
+timeout = 15.0
+description = "Bloque les demandes redondantes couteuses en tokens (audit retrospectif complet, interroger tous les sous-agents, reprendre depuis le debut, analyser toutes les conversations, lister toutes les actions). Patterns: patterns.txt a cote du script (source unique : hooks/patterns.txt du depot vibe-config) + fallback embarque. Memoire: ~/.vibe/hooks/token-optimization.md."

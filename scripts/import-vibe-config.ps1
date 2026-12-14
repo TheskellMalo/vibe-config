@@ -119,9 +119,21 @@ catch { Write-Output ('ERREUR : ' + $_.Exception.Message); exit 1 }
 if (-not (Test-Path -LiteralPath $VibeHome)) { New-Item -ItemType Directory -Path $VibeHome -Force | Out-Null }
 
 # Fichiers top-level : variante Windows du depot -> nom deploye, pilote par manifest.toml
+# Windows + WSL : si wsl.exe est present, le harness execute les hooks via /bin/bash (WSL),
+# pas via PowerShell. On deploie alors la variante WSL de hooks.toml (chemin sans espace via
+# le symlink /mnt/c/vibe-hooks) et on cree ce symlink.
+$wslExe = Get-Command wsl.exe -ErrorAction SilentlyContinue
 foreach ($rec in $mf.Files) {
-  $src = Join-Path $CloneDir (Get-MfStr -Rec $rec -Key 'win')
-  $dst = Join-Path $VibeHome (Get-MfStr -Rec $rec -Key 'dest')
+  $winSrc = Get-MfStr -Rec $rec -Key 'win'
+  $dstName = Get-MfStr -Rec $rec -Key 'dest'
+  if ($wslExe -and $dstName -eq 'hooks.toml' -and $winSrc -eq 'hooks.toml') {
+    $hooksDirWsl = ('/mnt' + (Join-Path $VibeHome 'hooks').Substring(2)).Replace('\', '/')
+    & wsl.exe ln -sfn $hooksDirWsl /mnt/c/vibe-hooks 2>$null
+    $winSrc = 'hooks-windows-wsl.toml'
+    Write-Output "WSL detecte : hooks.toml deploye depuis hooks-windows-wsl.toml (symlink /mnt/c/vibe-hooks -> $hooksDirWsl)."
+  }
+  $src = Join-Path $CloneDir $winSrc
+  $dst = Join-Path $VibeHome $dstName
   if ((Get-MfInt -Rec $rec -Key 'tpl' -Default 1) -eq 1) { Copy-Item-Templated $src $dst }
   else { Copy-Item-Binary $src $dst }
 }

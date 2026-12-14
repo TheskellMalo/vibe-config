@@ -122,6 +122,11 @@ catch { Write-Output ('ERREUR : ' + $_.Exception.Message); exit 1 }
 foreach ($rec in $mf.Files) {
   $dest = Get-MfStr -Rec $rec -Key 'dest'
   $win = Get-MfStr -Rec $rec -Key 'win'
+  # hooks.toml local en variante WSL (contient /mnt/c/vibe-hooks) -> variante WSL du depot
+  if ($dest -eq 'hooks.toml') {
+    $localHooks = Join-Path $VibeHome $dest
+    if ((Test-Path -LiteralPath $localHooks) -and ((Get-Content -LiteralPath $localHooks -Raw -Encoding UTF8) -match '/mnt/c/vibe-hooks')) { $win = 'hooks-windows-wsl.toml' }
+  }
   if ((Get-MfInt -Rec $rec -Key 'tpl' -Default 1) -eq 1) {
     Copy-ToClone (Join-Path $VibeHome $dest) $win
   } else {
