@@ -19,3 +19,10 @@ match = "re:.*bash|process_.*|.*run_typescript"
 command = 'bash /mnt/c/vibe-hooks/tokenopt-trim.sh'
 timeout = 20.0
 description = "TokenOPT : adaptation Vibe du 'read less' (trim-2) de caveman. Compresse tool_output_text au-dela de 4000 caracteres (tete + lignes decisives : erreurs, warnings, rc!=0, chemins + queue) pour reduire les tokens d'input. Remplace la sortie via decision=deny (post_tool). Logique : hooks/tools/tokenopt_trim.py + tokenopt_trim_lib.py. Fail open."
+
+[[hooks]]
+name = "ConfigGuard"
+type = "pre_agent"
+command = 'bash /mnt/c/vibe-hooks/config-guard.sh'
+timeout = 15.0
+description = "Garde-fou anti-regression (ajoute 2026-12-14 apres l'import du depot vibe-config) : valide ~/.vibe/config.toml contre le schema officiel 'vibe config schema' (cache 1h) + parse TOML/JSON. Invalide -> avertissement injecte en additional_context. Fail open. Logique : hooks/tools/config_guard.py."

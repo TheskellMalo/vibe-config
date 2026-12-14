@@ -6,28 +6,19 @@ applied_migrations = [
 enabled_plugins = [
     "vibe-security",
 ]
-default_approval_policy = "auto-approve"
 voice_mode_enabled = true
 
-[[models]]
-thinking = "high"
+[models."mistral-medium-3.5"]
+name = "mistral-medium-3.5"
+provider = "mistral"
 alias = "mistral-medium-3.5"
-
-[[models]]
 thinking = "high"
+
+[models."mistral-large-4-0"]
+name = "mistral-large-4-0"
+provider = "mistral"
 alias = "mistral-large-4-0"
-
-[[models]]
-thinking = "max"
-alias = "zai-glm-5-3"
-
-[[models]]
-thinking = "max"
-alias = "zai-glm-5-3-flash"
-
-[[models]]
-thinking = "max"
-alias = "deepseek-v4-1-flash-1017"
+thinking = "high"
 
 [tools.bash]
 allowlist_extra = [

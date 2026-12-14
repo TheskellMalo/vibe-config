@@ -96,6 +96,12 @@ ph_post = 0
 moj = 1
 
 [[hook]]
+name = "config-guard.sh"
+ph_pre = 2
+ph_post = 0
+moj = 1
+
+[[hook]]
 name = "tokenopt.md"
 ph_pre = 2
 ph_post = 0

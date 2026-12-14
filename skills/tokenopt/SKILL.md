@@ -1,7 +1,7 @@
 ---
 name: tokenopt
 description: >
-  Voix TokenOPT (adaptation Vibe de caveman, JuliusBrussee/caveman) et méthode
+  Voix TokenOPT et méthode
   d'optimisation du contexte : réponse d'abord, zéro fioritures, chaque fait
   technique verbatim, plus la prévention (lecture ciblée, batch, délégation,
   scratchpad) pour dépenser moins de tokens. A charger pour des réponses
@@ -15,7 +15,7 @@ description: >
 user-invocable: true
 ---
 
-# TokenOPT (adaptation Vibe de caveman)
+# TokenOPT 
 
 Réponds en voix terseness : toute la substance technique reste, seule la fioriture
 disparaît. Source : skill caveman de JuliusBrussee/caveman, porté sur Vibe.

@@ -175,18 +175,27 @@ for p in ["desactive tokenopt stp", "arrête le mode caveman", "stoppe tokenopt"
 rc, out = pre_agent("/caveman")  # remet full pour la suite
 check("reactivation apres off", open(MODE_FILE).read() == "full")
 
+# regression 2026-12-14 : le vrai payload Vibe pre_agent passe user_content (liste de blocs)
+payload_uc = json.dumps({"hook_event_name": "pre_agent_turn",
+                         "user_content": [{"text": "stoppe tokenopt"}]})
+rc, out = run_hook(TOKENOPT, payload_uc)
+check("payload reel user_content 'stoppe tokenopt' -> off", rc == 0 and open(MODE_FILE).read() == "off" and out == "", open(MODE_FILE).read())
+rc, out = pre_agent("/caveman")  # remet full pour la suite
+check("reactivation apres off (user_content)", open(MODE_FILE).read() == "full")
+
 # ---------- 2. validation hooks.toml ----------
 import tomllib  # noqa: E402
 with open(os.path.join(VIBE, "hooks.toml"), "rb") as f:
     cfg = tomllib.load(f)
 names = {h["name"]: h for h in cfg.get("hooks", [])}
-check("hooks.toml valide, 2 hooks", set(names) == {"TokenOPT", "TokenOPT Trim"}, str(list(names)))
+check("hooks.toml valide, 3 hooks", set(names) == {"TokenOPT", "TokenOPT Trim", "ConfigGuard"}, str(list(names)))
 for n, h in names.items():
     script = h["command"].split()[-1]
     local = script.replace("/mnt/c/vibe-hooks", HOOKS)
     check(f"commande de '{n}' -> fichier existe", os.path.exists(local), script)
 check("TokenOPT est pre_agent", names["TokenOPT"]["type"] == "pre_agent")
 check("TokenOPT Trim est post_tool", names["TokenOPT Trim"]["type"] == "post_tool")
+check("ConfigGuard est pre_agent", names["ConfigGuard"]["type"] == "pre_agent")
 
 # ---------- 3. mesure avant/apres sur les vrais journals ----------
 import glob  # noqa: E402

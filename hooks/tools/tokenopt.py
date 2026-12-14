@@ -112,6 +112,13 @@ def main():
         if not isinstance(data, dict):
             return
         prompt = data.get("prompt") or ""
+        if not prompt:
+            # payload reel Vibe pre_agent : user_content = liste de blocs {"text": ...}
+            uc = data.get("user_content")
+            if isinstance(uc, str):
+                prompt = uc
+            elif isinstance(uc, list):
+                prompt = "\n".join(str(b.get("text", "")) for b in uc if isinstance(b, dict))
     except Exception:
         return
 
