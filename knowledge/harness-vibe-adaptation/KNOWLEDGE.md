@@ -6,6 +6,8 @@ display_name: "Adaptation harness → Vibe"
 
 # Adaptation harness → Vibe (pipeline v2.1, généralisé)
 
+> **Terminologie** : « MR » (merge request) = pull request GitHub. Routage : branche `vibe/...` + MR à merger dans `main`, jamais de push direct sur `main`.
+
 Méthode validée avec Arnaud le 2026-12-14 sur le cas Claude, puis généralisée à tout harness d'agent le même jour. Contexte : les repos d'agents les plus populaires n'ont quasiment jamais d'adaptation Vibe ; Arnaud veut combler ce manque pour TheSkell, quel que soit le harness source. Re-valider le mapping → Vibe tous les 6 mois (la plateforme Vibe évolue ; si des hooks/subagents natifs apparaissent, réviser le routage). Re-valider aussi la liste des harnesss sources : les formats évoluent vite (ex. standard AGENTS.md).
 
 ## Sources par harness
