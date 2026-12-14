@@ -1,6 +1,6 @@
 # Registre des conversions (état persistant du pipeline)
 
-Règles : lire ce registre avant toute nouvelle conversion (read-before-write) ; une ligne par composant converti ; mise à jour obligatoire après chaque conversion, y compris rétroactive pour une conversion faite hors pipeline ; les promotions de statut s'y notent ; **marquage `vibe`** : toute skill convertie porte le suffixe `-vibe` dans son `name` (ex. `caveman-vibe`) pour distinguer originaux / convertis / natifs Vibe.
+Règles : lire ce registre avant toute nouvelle conversion (read-before-write) ; une ligne par composant converti ; mise à jour obligatoire après chaque conversion, y compris rétroactive pour une conversion faite hors pipeline ; les promotions de statut s'y notent ; **marquage `vibe`** : toute skill convertie porte le suffixe `-vibe` dans son `name` (ex. `caveman-vibe`) pour distinguer originaux / convertis / natifs Vibe ; **table de liaison** : tout nouveau dépôt converti est aussi ajouté à la table « repos adaptés à Vibe » de `AGENTS.md` (dépôt source, SHA de référence, skills adaptés, date du contrôle).
 
 ## Statuts des harness
 
