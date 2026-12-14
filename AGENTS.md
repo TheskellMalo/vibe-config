@@ -21,7 +21,7 @@ Si une action de l'utilisateur est indispensable pour débloquer le traitement e
 
 ## Optimisation des tokens — leçons vérifiées des sessions
 
-> Ajouté le 2026-12-09 après revue de toutes les sessions locales (8 sessions, 8–9 déc. 2026). Complète le skill `token-optimization` ; chaque règle provient d'un blocage réel rencontré et corrigé en session.
+> Ajouté le 2026-12-09 après revue de toutes les sessions locales (8 sessions, 8–9 déc. 2026). Complète le skill `tokenopt` (fusion 2026-12-14 de l'ancien skill `token-optimization`) ; chaque règle provient d'un blocage réel rencontré et corrigé en session.
 
 - **Test décisif des blocages** : quand une action est bloquée, prouve que le blocage est réel par un test unique et décisif (une requête fraîche pour lire la vraie erreur) avant de construire un contournement. Aucun travail sur un faux blocage.
 - **Générer et consommer par lots** : quand un travail produit des résultats intermédiaires à durée de vie courte (URLs signées, jetons temporaires), traite par petits lots et consomme chaque lot immédiatement après sa génération — ne jamais laisser expirer un travail déjà fait.
