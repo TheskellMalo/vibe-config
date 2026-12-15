@@ -193,7 +193,9 @@ jobs:
       - name: Lancer le Vibe CLI reel (vibe -p) contre le mock LLM
         run: |
           export MOCK_LOG="$RUNNER_TEMP/mock.log" MOCK_KEY=dummy
-          export HOME="$FAKEHOME" VIBE_HOME="$FAKEHOME/.vibe" VIBE_ACTIVE_MODEL=mock
+          # PAS de HOME=$FAKEHOME ici : pip a installe vibe en --user sous /home/runner/.local,
+          # et HOME change cacherait ce site-packages (ModuleNotFoundError). VIBE_HOME suffit.
+          export VIBE_HOME="$FAKEHOME/.vibe" VIBE_ACTIVE_MODEL=mock
           export VIBE_ENABLE_UPDATE_CHECKS=0 VIBE_ENABLE_TELEMETRY=0
           python3 scripts/mock-llm.py &
           MOCK_PID=$!
