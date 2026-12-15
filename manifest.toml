@@ -84,6 +84,12 @@ ph_post = 0
 moj = 1
 
 [[hook]]
+name = "skill-activation.sh"
+ph_pre = 2
+ph_post = 0
+moj = 1
+
+[[hook]]
 name = "README.md"
 ph_pre = 2
 ph_post = 0

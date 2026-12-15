@@ -1,10 +1,13 @@
-# Hooks ~/.vibe/hooks — état actuel (2026-12-14)
+# Hooks ~/.vibe/hooks — état actuel (2026-12-15)
 
 ## Hooks actifs (déclarés dans ~/.vibe/hooks.toml)
 
+- **ConfigGuard** (`pre_agent`) — validation de `~/.vibe/config.toml`.
+- **SkillActivation** (`pre_agent`, ajouté 2026-12-15) — équivalence Vibe des hooks d'activation de skills des repos d'origine (ex. `caveman-mode-tracker.js` de JuliusBrussee/caveman) : détecte les déclencheurs dans le prompt (`caveman mode`, `poster`, `art algorithmique`, `charte graphique`, `design d'interface`…) et injecte le `SKILL.md` de la skill `*-vibe` concernée en `additional_context` (persiste toute la session, état dans `.state/<session_id>.json`). Désactivation : `stop caveman` / `mode normal`. Couvre `caveman-vibe`, `algorithmic-art-vibe`, `canvas-design-vibe`, `brand-guidelines-vibe`, `frontend-design-vibe`.
+
 ## Fichiers
 
-- `tools/` — logique Python des hooks (config_guard.py pour le hook ConfigGuard).
+- `tools/` — logique Python des hooks (`config_guard.py` pour ConfigGuard, `skill_activation.py` pour SkillActivation).
 
 ## Notes
 

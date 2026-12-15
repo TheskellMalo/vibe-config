@@ -90,7 +90,7 @@ Quand le cas est trivial, on ne saute pas le pipeline, on en allège le formalis
 2. Skills / règles (les prioritaires d'abord) → Skills Vibe.
 3. Config MCP → connecteur natif si existant, sinon connecteur MCP custom.
 4. Subagents (handoffs) → skills séquencées, ou Workflows Studio si orchestration.
-5. Hooks → règles dans les instructions (probabiliste) ; garde-fous durs → Studio Agents.
+5. Hooks → règles dans les instructions (probabiliste) ; **hooks d'activation de skills → hook Vibe natif `pre_agent` dédié** (voir comparatif ci-dessous) ; garde-fous durs → `pre_tool` strict ou Studio Agents.
 
 Règles de conversion :
 - Sémantiques par format source :
@@ -113,6 +113,18 @@ Règles de conversion :
 | Subagent / Task (handoff) | Skill séquencée, ou Workflows Studio |
 | Memory / Knowledge Claude | Knowledge Vibe |
 | Slash commands | Skills Vibe |
+| Hook d'activation de skill (JS, ex. `caveman-mode-tracker.js`) | Hook Vibe natif `pre_agent` (`SkillActivation`), PAS une règle probabiliste |
+
+## Comparatif : activation des skills, repo d'origine vs Vibe (ajout 2026-12-15)
+
+Règle actée avec Arnaud le 2026-12-15 : **si un repo d'origine a besoin d'un hook pour enclencher des skills, la conversion crée l'équivalence Vibe du hook (un vrai hook `pre_agent`), même pour le hook — pas seulement une règle écrite dans les instructions.** C'était la zone d'ombre du mapping « Hooks → règles dans les instructions (probabiliste) ».
+
+| Mécanisme | Repo d'origine (Claude Code) | Équivalence Vibe créée |
+|---|---|---|
+| **caveman** (JuliusBrussee/caveman @ c5fea1e) | Slash command `/caveman` + hook JS `caveman-mode-tracker.js` qui injecte le style caveman à chaque tour + proxy Go local (Caveman Cloud) qui mesure/compresse les tokens | Skill `caveman-vibe` chargée à la demande **+ hook `pre_agent` `SkillActivation`** (`~/.vibe/hooks.toml`, logique `hooks/tools/skill_activation.py`) : détecte les déclencheurs dans le prompt (« caveman mode », « sois bref », « less tokens »…) et injecte le SKILL.md complet en `additional_context` — il persiste toute la session (état par session dans `hooks/.state/<session_id>.json`), jusqu'à « stop caveman » / « mode normal ». Pas de proxy Go → pas de métriques Caveman Cloud ; l'usage se lit dans le journal de session Vibe (`logs/session/unified/<id>/journal`, champ `tokenUsage`) |
+| **anthropics/skills** @ 8a1541c (brand-guidelines, frontend-design, canvas-design, algorithmic-art) | Skills pures : activées par le modèle selon sa description, aucun hook | Idem en Vibe (skills `*-vibe`) + le même hook `SkillActivation` couvre aussi leurs déclencheurs explicites (ex. « poster » → `canvas-design-vibe`, « art algorithmique » / « flow field » → `algorithmic-art-vibe`, « charte graphique » / « TheSkell » → `brand-guidelines-vibe`, « design d'interface » → `frontend-design-vibe`) |
+
+Limites : le hook `pre_agent` ne tourne qu'aux nouveaux tours (pas de ré-injection mid-turn) et `hooks.toml` ne prend effet qu'à la **prochaine session** ; `additional_context` est compté dans les tokens d'entrée de chaque tour suivant tant que la session dure.
 
 - **Traitement par lots** (5 composants ou plus) : trier par valeur d'usage, convertir par lots de 2-3, checkpoint après chaque lot (test réel avant de passer au suivant). Rollback borné au lot : un lot en échec est rejoué ou abandonné seul, les lots validés précédemment restent acquis. L'état par lot est tracé au registre.
 - Scripts embarqués (protocole) : inventaire exhaustif (toute skill appelant un script non inventorié = échec de gate) ; analyse statique intégrale (URLs, réseau, fichiers hors périmètre, obfuscation décodée) ; test en sandbox sur données factices ; hash + date enregistrés au registre, re-scan si le hash change à la sync.

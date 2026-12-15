@@ -1,6 +1,6 @@
 # Handoff : mission d'adaptation harness → Vibe
 
-Document de passation de contrôle : tout agent qui reçoit ce handoff peut prendre le relais sans relire la conversation d'origine. Dernière mise à jour : 2026-12-14 (reprise après incident session 0b41afc9 : validation conversion 1 + livraison `caveman-vibe` via demande de fusion #1).
+Document de passation de contrôle : tout agent qui reçoit ce handoff peut prendre le relais sans relire la conversation d'origine. Dernière mise à jour : **2026-12-15** (création du hook `SkillActivation`, équivalence Vibe des hooks d'activation de skills — zone d'ombre du mapping hooks levée dans `KNOWLEDGE.md`).
 
 > **Emplacement** : `~/.vibe/knowledge/harness-vibe-adaptation/` contient `KNOWLEDGE.md` (méthode), `registre-conversions.md` et ce `handoff.md`. Sujet frère : `~/.vibe/knowledge/preferences/`. Ancien miroir `code-attachments/` supprimé le 2026-12-14.
 
@@ -19,6 +19,7 @@ Adapter des repos GitHub prévus pour des agents IA (Claude, Cursor, Codex, Wind
 - **Conversion pack caveman complet (2026-12-14)** : les 21 skills restantes de JuliusBrussee/caveman @ c5fea1e converties en `*-vibe` et livrées dans `vibe-config` (commit `f64f660`), installées en local (28 skills). Le fork `TheskellMalo/caveman-vibe` a été **supprimé manuellement le 2026-12-14** (vérifié : introuvable via l'API) ; contenu préservé dans vibe-config (commit `f64f660`) + upstream JuliusBrussee/caveman.
 - **Règle retenue (Arnaud, 2026-12-14)** : les conversions de skills vont directement dans `vibe-config` (sync auto via `skills/` = `[[dir]]` du manifest) ; un repo séparé public n'est créé que pour publier, à la demande. Suivi amont = ligne registre avec SHA.
 - **Reset du repo `vibe-config` (2026-12-14, décision Arnaud)** : commit `edb4965` sur `main` — purge de l'ancien contenu (605 → 49 fichiers : docs, zip Skills-Pack, reports, 48 anciennes skills, anciens hooks/scripts tokenopt supprimés) + import de la config locale nettoyée (templating `__USERPROFILE*` conforme à `sync-to-github.ps1`). Conservés côté repo : `manifest.toml`, `config-linux.toml`, `hooks-linux.toml`, `.gitattributes`, `.github/workflows/ci.yml`. Ancien contenu récupérable : historique git + branche `backup/pre-code-mode-2026-12-08`. demande de fusion #1 fermée (contenu déjà dans `main`). Note : `hooks.toml` natif Windows absent du nouveau main (le local était la variante WSL → `hooks-windows-wsl.toml`) ; à régénérer si besoin.
+- **Hook `SkillActivation` (2026-12-15, décision Arnaud)** : équivalence Vibe des hooks d'activation de skills des repos d'origine (ex. `caveman-mode-tracker.js`). Fichiers : `~/.vibe/hooks.toml` (bloc `[[hooks]] SkillActivation`, type `pre_agent`, backup `hooks.toml.bak`), `~/.vibe/hooks/skill-activation.sh` (LF obligatoire), `~/.vibe/hooks/tools/skill_activation.py` (fail open, état `hooks/.state/`). Couvre `caveman-vibe` + les 4 skills anthropics. Tests unitaires OK. **Actif à la prochaine session** (hooks.toml non rechargé à chaud). Comparatif repo d'origine vs Vibe ajouté dans `KNOWLEDGE.md` ; conversion consignée au registre.
 
 ## 3. Décisions clés (et pourquoi)
 
