@@ -1,6 +1,6 @@
 ---
 name: wait-what-vibe
-description: "Stop. That last message did not land: re-pitch it." - converti pour Vibe depuis mattpocock/skills @ 4cf254eb8ad1036500595515332f8b3030c25cce.
+description: "Stop. That last message did not land: re-pitch it. - converti pour Vibe depuis mattpocock/skills @ 4cf254eb8ad1036500595515332f8b3030c25cce."
 ---
 
 > **Adaptation Vibe** : se charge à la demande (skill `wait-what-vibe`). Les références aux slash commands Claude Code, au Skill tool, aux hooks Claude, à `disable-model-invocation` sont sans équivalent Vibe : supprime-les ou adapte-les.

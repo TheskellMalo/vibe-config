@@ -1,6 +1,6 @@
 ---
 name: ea-vibe
-description: "Your executive assistant: hand it anything, it remembers what it learns, and you never manage its context." - converti pour Vibe depuis mattpocock/skills @ 4cf254eb (in-progress).
+description: "Your executive assistant: hand it anything, it remembers what it learns, and you never manage its context. - converti pour Vibe depuis mattpocock/skills @ 4cf254eb (in-progress)."
 ---
 
 > **Adaptation Vibe** : se charge à la demande (skill `ea-vibe`). Les références aux slash commands Claude Code, au Skill tool, aux hooks Claude, à `disable-model-invocation` sont sans équivalent Vibe : supprime-les ou adapte-les.

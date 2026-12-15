@@ -1,6 +1,6 @@
 ---
 name: writing-fragments-vibe
-description: "Writing, explore: mine raw fragments, no structure yet." - converti pour Vibe depuis mattpocock/skills @ 4cf254eb (in-progress).
+description: "Writing, explore: mine raw fragments, no structure yet. - converti pour Vibe depuis mattpocock/skills @ 4cf254eb (in-progress)."
 ---
 
 > **Adaptation Vibe** : se charge à la demande (skill `writing-fragments-vibe`). Les références aux slash commands Claude Code, au Skill tool, aux hooks Claude, à `disable-model-invocation` sont sans équivalent Vibe : supprime-les ou adapte-les.

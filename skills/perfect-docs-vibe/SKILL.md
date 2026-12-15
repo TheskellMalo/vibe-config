@@ -1,6 +1,6 @@
 ---
 name: perfect-docs-vibe
-description: "The target state for a library's documentation site: quick starts, Learn, Guides and Reference, one home per fact, concepts taught in learning-graph order, every code example checked against the source, every export covered, rigorous cross-links, redirects for every moved URL. Use when writing, restructuring or auditing a docs site, deciding where a piece of documentation belongs, or adding a check that keeps docs true to the code." - converti pour Vibe depuis mattpocock/skills @ 4cf254eb (in-progress).
+description: "The target state for a library's documentation site: quick starts, Learn, Guides and Reference, one home per fact, concepts taught in learning-graph order, every code example checked against the source, every export covered, rigorous cross-links, redirects for every moved URL. Use when writing, restructuring or auditing a docs site, deciding where a piece of documentation belongs, or adding a check that keeps docs true to the code. - converti pour Vibe depuis mattpocock/skills @ 4cf254eb (in-progress)."
 ---
 
 > **Adaptation Vibe** : se charge à la demande (skill `perfect-docs-vibe`). Les références aux slash commands Claude Code, au Skill tool, aux hooks Claude, à `disable-model-invocation` sont sans équivalent Vibe : supprime-les ou adapte-les. Les fichiers sujets (`learn.md`, `guides.md`, etc.) vivent dans le repo d'origine et ne sont pas embarqués ici.

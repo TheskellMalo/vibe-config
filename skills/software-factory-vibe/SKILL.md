@@ -1,6 +1,6 @@
 ---
 name: software-factory-vibe
-description: "Shared language for designing a software factory: the tasks it runs and the services it plugs into." - converti pour Vibe depuis mattpocock/skills @ 4cf254eb (in-progress).
+description: "Shared language for designing a software factory: the tasks it runs and the services it plugs into. - converti pour Vibe depuis mattpocock/skills @ 4cf254eb (in-progress)."
 ---
 
 > **Adaptation Vibe** : se charge à la demande (skill `software-factory-vibe`). Les références aux slash commands Claude Code, au Skill tool, aux hooks Claude, à `disable-model-invocation` sont sans équivalent Vibe : supprime-les ou adapte-les. Les fichiers de survey (`EXAMPLE-TASKS.md`, `TICKET-TRACKERS.md`, etc.) vivent dans le repo d'origine et ne sont pas embarqués ici.

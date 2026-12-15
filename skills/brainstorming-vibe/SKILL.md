@@ -1,6 +1,6 @@
 ---
 name: brainstorming-vibe
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a renovation)." - converti pour Vibe depuis obra/superpowers @ 522986d
+description: "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a renovation). - converti pour Vibe depuis obra/superpowers @ 522986d"
 ---
 
 > **Adaptation Vibe** : se charge à la demande (skill `brainstorming-vibe`). Les références aux slash commands Claude Code (`/xxx`), au Skill tool, aux hooks Claude Code, à `disable-model-invocation`, aux "skills:xxx" sont sans équivalent Vibe : supprime-les ou adapte-les.
