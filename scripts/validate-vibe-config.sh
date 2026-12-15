@@ -8,7 +8,7 @@
 set -u
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 VIBE="$(dirname "$HERE")"
-WIN_PROFILE="$(dirname "$VIBE")"          # /mnt/c/Users/<user>
+# WIN_PROFILE supprimé (2026-12-15) : variable inutilisée, shellcheck SC2034 bloquait la CI
 rc=0
 err() { echo "ERREUR: $*"; rc=1; }
 ok()  { echo "OK: $*"; }

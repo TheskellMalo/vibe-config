@@ -15,16 +15,26 @@ function UnTemplate([string]$txt) {
 }
 
 function Copy-Item-Templated([string]$src, [string]$dest) {
-  $txt = Get-Content $src -Raw
+  # PS 5.1 : Get-Content lit en ANSI et Set-Content -Encoding utf8 ecrit AVEC BOM.
+  # -> lecture/ecriture .NET en UTF-8 SANS BOM (sinon verify-import post echoue :
+  #    BOM rejete par tomllib + mojibake cp1252 sur les accents).
+  $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+  $txt = [System.IO.File]::ReadAllText($src, $utf8NoBom)
   $txt = UnTemplate $txt
   $dir = Split-Path $dest -Parent
   if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
   if ((Test-Path $dest) -and -not (Test-Path ($dest + '.pre-import.bak'))) { Copy-Item $dest ($dest + '.pre-import.bak') }
-  Set-Content -Path $dest -Value $txt -Encoding utf8 -NoNewline
+  [System.IO.File]::WriteAllText($dest, $txt, $utf8NoBom)
 }
 
-$items = @('config.toml', 'hooks.toml', 'ui_startup_config.json', 'trusted_folders.toml')
+$items = @('config.toml', 'ui_startup_config.json', 'trusted_folders.toml', 'AGENTS.md')
 foreach ($it in $items) { Copy-Item-Templated (Join-Path $CloneDir $it) (Join-Path $VibeHome $it) }
+
+# hooks.toml : variante WSL si wsl.exe present, sinon variante Windows native
+$hooksSrc = Join-Path $CloneDir 'hooks.toml'
+if (Get-Command 'wsl.exe' -ErrorAction SilentlyContinue) { $hooksSrc = Join-Path $CloneDir 'hooks-windows-wsl.toml' }
+Copy-Item-Templated $hooksSrc (Join-Path $VibeHome 'hooks.toml')
+Copy-Item-Templated (Join-Path $CloneDir 'hooks-windows-wsl.toml') (Join-Path $VibeHome 'hooks-windows-wsl.toml')
 
 # hooks/ top-level files
 foreach ($f in (Get-ChildItem (Join-Path $CloneDir 'hooks') -File)) {
