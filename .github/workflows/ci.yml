@@ -158,3 +158,59 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File scripts\import-vibe-config.ps1 -CloneDir .
           powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-import.ps1 -Mode Post
           exit $LASTEXITCODE
+
+  vibe-cli:
+    name: Vibe CLI reel + VibeConfig (import puis vibe -p contre mock LLM)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Installer le Vibe CLI (PyPI)
+        run: pip install mistral-vibe
+
+      - name: Importer vibe-config dans un faux HOME (variante Linux)
+        run: |
+          export FAKEHOME="$RUNNER_TEMP/fakehome"
+          mkdir -p "$FAKEHOME"
+          HOME="$FAKEHOME" bash scripts/import-vibe-config.sh . "$FAKEHOME/.vibe"
+          HOME="$FAKEHOME" bash scripts/verify-import.sh post "$FAKEHOME/.vibe"
+
+      - name: Ajouter un provider mock (API locale, aucune cle)
+        run: |
+          cat >> "$FAKEHOME/.vibe/config.toml" <<'EOF'
+          [[providers]]
+          name = "mock"
+          api_base = "http://127.0.0.1:8791/v1"
+          api_key_env_var = "MOCK_KEY"
+          [[models]]
+          name = "mock-model"
+          provider = "mock"
+          alias = "mock"
+          EOF
+
+      - name: Lancer le Vibe CLI reel (vibe -p) contre le mock LLM
+        run: |
+          export MOCK_LOG="$RUNNER_TEMP/mock.log" MOCK_KEY=dummy
+          export HOME="$FAKEHOME" VIBE_HOME="$FAKEHOME/.vibe" VIBE_ACTIVE_MODEL=mock
+          export VIBE_ENABLE_UPDATE_CHECKS=0 VIBE_ENABLE_TELEMETRY=0
+          python3 scripts/mock-llm.py &
+          MOCK_PID=$!
+          for i in $(seq 1 20); do curl -s -o /dev/null http://127.0.0.1:8791/ && break; sleep 0.5; done
+          timeout 120 vibe -p "dis bonjour" > "$RUNNER_TEMP/vibe.out" 2> "$RUNNER_TEMP/vibe.err" || true
+          kill $MOCK_PID 2>/dev/null || true
+          echo "--- vibe.out ---"; cat "$RUNNER_TEMP/vibe.out"
+          echo "--- vibe.err ---"; cat "$RUNNER_TEMP/vibe.err"
+          grep -q "ok" "$RUNNER_TEMP/vibe.out" || { echo "::error::vibe -p n'a pas charge VibeConfig ou n'a pas repondu (attendu: ok)"; exit 1; }
+          grep -qi "error.*config\|Cannot load" "$RUNNER_TEMP/vibe.err" && { echo "::error::le CLI a rejete la config importee"; exit 1; } || true
+          echo "OK: Vibe CLI $(vibe --version) a charge VibeConfig (config.toml, hooks.toml, skills) et repondu via le provider mock"
+
+      - name: Smoke test du hook pre_agent SkillActivation (vrai payload, hook deploye)
+        run: |
+          # En mode -p les hooks pre_agent ne tournent pas ; on appelle le hook
+          # exactement comme Vibe le ferait (JSON pre_agent sur stdin).
+          echo '{"hook_event_name":"pre_agent","session_id":"ci-smoke","prompt":"active le mode caveman stp"}' \
+            | bash "$FAKEHOME/.vibe/hooks/skill-activation.sh" > "$RUNNER_TEMP/hook.out"
+          grep -q "SkillActivation" "$RUNNER_TEMP/hook.out" || { echo "::error::le hook SkillActivation n'a pas injecte le SKILL.md"; exit 1; }
+          grep -q "caveman-vibe" "$RUNNER_TEMP/hook.out" || { echo "::error::le SKILL.md injecte n'est pas celui de caveman-vibe"; exit 1; }
+          echo "OK: hook SkillActivation actif sur le hook deploye (SKILL.md caveman-vibe injecte)"
