@@ -163,6 +163,8 @@ jobs:
     name: Vibe CLI reel + VibeConfig (import puis vibe -p contre mock LLM)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      FAKEHOME: ${{ runner.temp }}/fakehome
     steps:
       - uses: actions/checkout@v5
 
@@ -171,7 +173,6 @@ jobs:
 
       - name: Importer vibe-config dans un faux HOME (variante Linux)
         run: |
-          export FAKEHOME="$RUNNER_TEMP/fakehome"
           mkdir -p "$FAKEHOME"
           HOME="$FAKEHOME" bash scripts/import-vibe-config.sh . "$FAKEHOME/.vibe"
           HOME="$FAKEHOME" bash scripts/verify-import.sh post "$FAKEHOME/.vibe"
