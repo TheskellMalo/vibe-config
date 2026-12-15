@@ -35,6 +35,8 @@ Liste de liaison avec les dépôts GitHub dont les skills ont été adaptés à 
 |---|---|---|---|
 | `JuliusBrussee/caveman` | `c5fea1e` | 21 skills `*-vibe` | 2026-12-14 |
 | `anthropics/skills` | `8a1541c` | 4 skills `*-vibe` | 2026-12-14 |
+| `mattpocock/skills` | `4cf254eb` | 39 skills `*-vibe` | 2026-12-15 |
+| `obra/superpowers` | `522986d` | 15 skills `*-vibe` | 2026-12-15 |
 
 Règle de contrôle : à la lecture de ce dépôt, si le dernier contrôle date de plus de 7 jours, comparer le SHA HEAD de chaque dépôt source au SHA de référence (1 appel API par dépôt, rien sinon). Si un dépôt a évolué : répondre en une seule ligne (« Mises à jour détectées sur `<dépôt>` — les skills adaptés nécessitent une mise à jour »), lire le knowledge `~/.vibe/knowledge/harness-vibe-adaptation/` (KNOWLEDGE.md + registre), convertir le delta en skills `-vibe`, mettre à jour le registre (nouveau SHA + date), puis valider et pousser sur ce dépôt (commit sur `main`, historique conservé).
 

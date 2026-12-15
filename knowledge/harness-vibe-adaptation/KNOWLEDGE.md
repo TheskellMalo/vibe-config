@@ -157,6 +157,10 @@ Limites : le hook `pre_agent` ne tourne qu'aux nouveaux tours (pas de ré-inject
 
 `handoff.md` (à côté de ce document) : passation de contrôle complète pour tout agent qui prend le relais de la mission — état, décisions et pourquoi, vocabulaire, prochaines étapes ordonnées, vigilances, interdits. À mettre à jour à chaque étape majeure (promotion, première conversion, changement de pipeline).
 
+## Leçons apprises (incidents réels)
+
+- **2026-12-15 — Oubli de lecture du KNOWLEDGE.md avant conversion** : lors de la conversion de `mattpocock/skills` (39 skills) et `obra/superpowers` (15 skills), l'agent a traité la demande comme une conversion mécanique sans lire ce fichier, bien que l'AGENTS.md le référence explicitement (« lire le knowledge `~/.vibe/knowledge/harness-vibe-adaptation/` (KNOWLEDGE.md + registre), convertir le delta »). Cause racine : le dossier n'apparaissait pas dans la liste "Available knowledge folders" du system prompt, et l'agent n'a pas fait le lien avec la référence AGENTS.md. **Règle** : avant toute tâche de conversion harness→Vibe, chercher et lire `~/.vibe/knowledge/harness-vibe-adaptation/KNOWLEDGE.md` + `registre-conversions.md` + `handoff.md`, même si le dossier n'est pas listé dans les knowledge folders disponibles — la référence dans AGENTS.md est une instruction active qui prime. Le pipeline (Phases 0-5) s'applique dans tous les cas, sans exception.
+
 ## Limites connues (issues de l'audit)
 
 - **Statut de validation par harness** : seul le chemin Claude a été éprouvé sur cas réel ; Cursor, Codex, Windsurf et Aider sont validés par inspection. Traiter la première conversion de chaque nouveau harness comme un pilot (voir Phase 4).

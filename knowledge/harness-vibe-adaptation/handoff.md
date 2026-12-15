@@ -44,15 +44,18 @@ Phases : 0 Faisabilité (gates 0.1 licence, 0.2 audit sécurité, 0.3 protection
 
 ## 5. Prochaines étapes (dans l'ordre)
 
-1. Lire `KNOWLEDGE.md` et `registre-conversions.md` (read-before-write) avant toute nouvelle conversion.
+1. Lire `KNOWLEDGE.md` et `registre-conversions.md` (read-before-write) avant toute nouvelle conversion. **OBLIGATOIRE même si le dossier knowledge n'apparaît pas dans les "Available knowledge folders" du system prompt** — la référence dans AGENTS.md est une instruction active (leçon 2026-12-15, voir §6).
 2. ~~Validation humaine d'Arnaud sur la conversion 2~~ : **validée le 2026-12-14** (4 skills `*-vibe` ; Claude 🟢 confirmé 2/2).
 3. ~~Merger la demande de fusion #1~~ : **fait le 2026-12-14** (merge commit `bbc5e64` sur `main` de `TheskellMalo/caveman-vibe`, branche `vibe/caveman-vibe-skill` commit `62a53d0`).
 4. ~~demande de fusion #2 (caveman-vibe)~~ : fermée sans merge, mauvaise destination. ✅ **Les 4 skills sont livrées dans `vibe-config`** (demande de fusion #1, commit `f8a67eb`) — merge de la demande de fusion #1 de `vibe-config` quand Arnaud veut.
-5. Premier pilot Cursor ou `AGENTS.md` avec rapport renforcé.
-6. Backlog anthropics/skills à la demande : `mcp-builder`, `theme-factory` (assets requis), `webapp-testing` (incompatible Playwright — à réévaluer si Vibe gagne un sandbox navigateur).
-7. Maintenance : re-vérifier l'amont des repos actifs 1×/trimestre ; re-valider mapping/glossaire/table des harness tous les 6 mois (prochaine échéance : 2026-06-14).
+5. **Conversions mattpocock/skills (39) + obra/superpowers (15) du 2026-12-15** : 54 skills `*-vibe` installées en local, retraitement pipeline effectué (audit 124/124 CLEAN, re-vérification par lots, 12 corrections). Validation humaine d'Arnaud en attente.
+6. Premier pilot Cursor ou `AGENTS.md` avec rapport renforcé.
+7. Backlog anthropics/skills à la demande : `mcp-builder`, `theme-factory` (assets requis), `webapp-testing` (incompatible Playwright — à réévaluer si Vibe gagne un sandbox navigateur).
+8. Maintenance : re-vérifier l'amont des repos actifs 1×/trimestre ; re-valider mapping/glossaire/table des harness tous les 6 mois (prochaine échéance : 2026-06-14).
 
 ## 6. Points de vigilance
+
+- **Lire le KNOWLEDGE.md avant TOUTE conversion**, même si le dossier n'est pas listé dans les knowledge folders du prompt — la référence AGENTS.md prime (incident 2026-12-15 : conversion de 54 skills lancée sans lire le pipeline, rattrapée ensuite par retraitement complet).
 
 - La fiabilité du registre dépend de la discipline de mise à jour (read-before-write comme mitigation).
 - La gate 0.3 est un protocole de discipline, pas un mécanisme vérifiable : le rapport d'audit final et la revue humaine sont le vrai contrôle.
