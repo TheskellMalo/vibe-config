@@ -39,9 +39,10 @@ jobs:
           m = tomllib.loads(Path('manifest.toml').read_text(encoding='utf-8'))
           if m.get('version') != 1:
               die('manifest.toml : version attendue = 1')
-          allow = {'file': {'win','linux','dest','tpl','ph_pre','ph_post','moj'},
-                   'hook': {'name','ph_pre','ph_post','moj'},
-                   'dir':  {'path'}}
+          allow = {'file': {'win','linux','dest','tpl','ph_pre','ph_post','moj','profile'},
+                   'hook': {'name','ph_pre','ph_post','moj','profile'},
+                   'dir':  {'path','profile'}}
+          profiles_ok = {'all','desktop','cli','web'}
           req = {'file': ('win','linux','dest'), 'hook': ('name',), 'dir': ('path',)}
           ranges = {'tpl': (0,1), 'ph_pre': (0,2), 'ph_post': (0,2), 'moj': (0,1)}
           for sect in ('file','hook','dir'):
@@ -56,6 +57,8 @@ jobs:
                   for k, (lo, hi) in ranges.items():
                       if k in r and not (lo <= r[k] <= hi):
                           die('%s : %s hors domaine (%r)' % (tag, k, r[k]))
+                  if 'profile' in r and r['profile'] not in profiles_ok:
+                      die('%s : profile hors domaine (%r)' % (tag, r['profile']))
           for r in m['file']:
               for k in ('win','linux'):
                   if not Path(r[k]).is_file():
@@ -105,21 +108,66 @@ jobs:
               if b.startswith((b'\xef\xbb\xbf', b'\xff\xfe', b'\xfe\xff')):
                   bad.append((f, 'BOM en tete (tomllib le rejette)'))
                   continue
-              if f.parts[0] in ('scripts', 'hooks'):
-                  try:
-                      b.decode('utf-8')
-                  except UnicodeDecodeError:
-                      bad.append((f, 'UTF-8 invalide'))
-                      continue
-                  for p in MOJ:
-                      if p in b:
-                          bad.append((f, 'mojibake cp1252'))
-                          break
+              try:
+                  b.decode('utf-8')
+              except UnicodeDecodeError:
+                  bad.append((f, 'UTF-8 invalide'))
+                  continue
+              for p in MOJ:
+                  if p in b:
+                      bad.append((f, 'mojibake cp1252'))
+                      break
           for f, why in bad:
               print('::error file=%s::%s' % (f.as_posix(), why))
           if bad:
               sys.exit('%d fichier(s) en echec' % len(bad))
-          print('BOM : aucun (extensions texte). Mojibake scripts/ + hooks/ : aucun.')
+          print('BOM : aucun (extensions texte). Mojibake global : aucun.')
+          EOF
+
+      - name: skills-check (frontmatter YAML de toutes les skills + profils)
+        run: |
+          python3 - <<'EOF'
+          import sys, re
+          from pathlib import Path
+          try:
+              import yaml
+              have_yaml = True
+          except ImportError:
+              have_yaml = False
+          bad = []
+          skills = sorted(Path('skills').glob('*/SKILL.md'))
+          if not skills:
+              sys.exit('aucune skill trouvee sous skills/')
+          for p in skills:
+              raw = p.read_text(encoding='utf-8')
+              m = re.match(r'^---\r?\n(.*?)\r?\n---(\r?\n|$)', raw, re.S)
+              if not m:
+                  bad.append((p, 'pas de frontmatter --- ... --- en tete')); continue
+              fm = m.group(1)
+              if have_yaml:
+                  try:
+                      data = yaml.safe_load(fm)
+                  except Exception as exc:
+                      bad.append((p, 'YAML invalide : %s' % exc)); continue
+              else:
+                  # fallback sans PyYAML : description entre guillemets doit finir par "
+                  for line in fm.splitlines():
+                      if re.match(r'^description:\s*"', line) and not line.rstrip().endswith('"'):
+                          bad.append((p, 'description entre guillemets non fermee en fin de ligne')); break
+                  data = {}
+                  for line in fm.splitlines():
+                      mm = re.match(r'^([a-zA-Z0-9_-]+):\s*(.*)$', line)
+                      if mm: data[mm.group(1)] = mm.group(2)
+              if not isinstance(data, dict) or not data.get('name') or not data.get('description'):
+                  bad.append((p, 'name ou description absent du frontmatter')); continue
+              name = str(data['name'])
+              if not re.match(r'^[a-z0-9][a-z0-9-]*$', name):
+                  bad.append((p, 'name invalide : %s' % name))
+          for p, why in bad:
+              print('::error file=%s::%s' % (p.as_posix(), why))
+          if bad:
+              sys.exit('%d skill(s) en echec' % len(bad))
+          print('skills-check OK : %d skills, frontmatter valide' % len(skills))
           EOF
 
       - name: PSScriptAnalyzer (bloquant Severity=Error) + syntaxe PS 5.1

@@ -4,8 +4,8 @@ description: 'Load this skill whenever the user works on Notion pages or notes (
   nesting pages, writing notes from documents). Enforces five mandatory style rules:
   nested sub-pages must be placed with a red background (red_bg) in the page body
   only, sources or documents added at the end of a page must be placed inside a green-background
-  block (green_bg), command lists must use the two-line layout (commande / â€” explication
-  â–¸ arguments) instead of wide tables, headings must never be numbered, and pages
+  block (green_bg), command lists must use the two-line layout (commande / — explication
+  ▸ arguments) instead of wide tables, headings must never be numbered, and pages
   must be created full-width with tables spanning the page width (fit-page-width +
   explicit colgroup). All rules apply systematically without being asked.'
 metadata:
@@ -14,112 +14,112 @@ metadata:
   version: '8'
 ---
 
-# Notion â€” Conventions de TheSkell
+# Notion — Conventions de TheSkell
 
-RÃ¨gles de mise en forme **obligatoires** pour toute crÃ©ation ou modification de page Notion. Application **systÃ©matique, sans intervention ni rappel** de TheSkell.
+Règles de mise en forme **obligatoires** pour toute création ou modification de page Notion. Application **systématique, sans intervention ni rappel** de TheSkell.
 
-## PrÃ©requis (avant tout contenu)
+## Prérequis (avant tout contenu)
 
 1. Lire la spec Markdown Notion : `tools.notion.notion_fetch` avec `id = "notion://docs/notion-flavored-markdown-spec"`.
 2. Ne jamais inventer de syntaxe HTML/Markdown hors spec.
-3. Notes en franÃ§ais si TheSkell ne prÃ©cise pas de langue.
+3. Notes en français si TheSkell ne précise pas de langue.
 
 ## Vue d'ensemble
 
-| # | RÃ¨gle | Mot-clÃ© |
+| # | Règle | Mot-clé |
 |---|---|---|
-| 1 | Sous-pages imbriquÃ©es â†’ **fond rouge** dans le corps de page (jamais dans le Plan) | `red_bg` |
-| 2 | Sources & documents en bas de page â†’ **fond vert** | `green_bg` |
-| 3 | Commandes â†’ **format 2 lignes**, jamais de grand tableau | `â€” explication â–¸` |
-| 4 | Titres â†’ **jamais numÃ©rotÃ©s** | `0.` `1.` interdits |
-| 5 | Pages en **full width** (sauf description/rÃ©sumÃ©) Â· tableaux qui exploitent la largeur | `full_width` |
+| 1 | Sous-pages imbriquées → **fond rouge** dans le corps de page (jamais dans le Plan) | `red_bg` |
+| 2 | Sources & documents en bas de page → **fond vert** | `green_bg` |
+| 3 | Commandes → **format 2 lignes**, jamais de grand tableau | `— explication ▸` |
+| 4 | Titres → **jamais numérotés** | `0.` `1.` interdits |
+| 5 | Pages en **full width** (sauf description/résumé) · tableaux qui exploitent la largeur | `full_width` |
 
 ---
 
-## RÃ¨gle 1 â€” Sous-pages : fond rouge ðŸ”´
+## Règle 1 — Sous-pages : fond rouge 🔴
 
-**Quoi** : chaque sous-page placÃ©e sur sa page parent porte un **fond rouge**, mÃªme si TheSkell n'en parle pas.
-
-**Comment** :
-1. CrÃ©er la sous-page : `tools.notion.notion_create_pages`, `parent` = la page parent.
-2. La rÃ©fÃ©rencer dans le **corps** de la page parent : `<page url="<url de la sous-page>" color="red_bg">Titre</page>`. Chaque bloc `<page>` imbriquÃ© porte `color="red_bg"`, valeur exacte (fond) â€” jamais `red` (texte) ni un autre fond.
-
-**PiÃ¨ges** :
-- **Plan/outline** : `red_bg` s'applique **uniquement** aux blocs `<page>` dans le corps de la page. Jamais sur un heading (H1/H2/H3/H4, toggle ou non), ni sur aucun Ã©lÃ©ment du volet **Plan** Ã  droite de Notion : les titres colorÃ©s remontent en couleur dans ce volet. Le rouge doit rester invisible depuis le Plan.
-- **CrÃ©ation** : une page crÃ©Ã©e avec `parent` apparaÃ®t **automatiquement** en bas de la page parent, sans couleur. Pas moyen d'insÃ©rer un nouveau bloc `<page url=...>` par `insert_content` (Notion le refuse) : la colorer via `update_content` sur la page parent, en remplaÃ§ant le bloc `<page url="...">` existant par sa version `color="red_bg"`.
-- **Ã‰dition d'une page existante** : conserver les blocs `<page url="...">` existants â€” leur omission peut supprimer la sous-page si `allow_deleting_content` est autorisÃ©.
-
-## RÃ¨gle 2 â€” Sources & documents : bloc vert en bas de page ðŸŸ¢
-
-**Quoi** : tout ajout en fin de page â€” bloc Â« Sources Â» (liens, rÃ©fÃ©rences, citations de documentation) ou documents joints â€” va dans un bloc Ã  **fond vert**, en **bas de page**. Jamais au milieu ni en haut. Valeur exacte : `green_bg` (fond), pas `green`.
+**Quoi** : chaque sous-page placée sur sa page parent porte un **fond rouge**, même si TheSkell n'en parle pas.
 
 **Comment** :
-- **Sources** : encapsuler directement le bloc Sources dans `<callout icon="ðŸŒ" color="green_bg">` avec un titre descriptif.
-- **Documents envoyÃ©s** (PDF, images, fichiersâ€¦) : procÃ©dure complÃ¨te â†’ `upload-documents.md`. Rendu final : un bloc unique `<callout icon="ðŸ“Ž" color="green_bg">` en bas de page â€” ligne 1 = titre descriptif (dÃ©faut Â« Sources â€” documents fournis Â»), ligne vide, puis un bloc `<file source="file-upload://...">Nom du fichier</file>` par document, sÃ©parÃ©s par des lignes vides.
-- **Fichiers dÃ©jÃ  prÃ©sents** sur la page (colorer un conteneur vert autour de blocs existants) â†’ `fichiers-existants.md`.
+1. Créer la sous-page : `tools.notion.notion_create_pages`, `parent` = la page parent.
+2. La référencer dans le **corps** de la page parent : `<page url="<url de la sous-page>" color="red_bg">Titre</page>`. Chaque bloc `<page>` imbriqué porte `color="red_bg"`, valeur exacte (fond) — jamais `red` (texte) ni un autre fond.
 
-**PiÃ¨ge** : si un upload Ã©choue ou expire â†’ le signaler Ã  TheSkell â€” **ne jamais prÃ©tendre** qu'un fichier a Ã©tÃ© joint.
+**Pièges** :
+- **Plan/outline** : `red_bg` s'applique **uniquement** aux blocs `<page>` dans le corps de la page. Jamais sur un heading (H1/H2/H3/H4, toggle ou non), ni sur aucun élément du volet **Plan** à droite de Notion : les titres colorés remontent en couleur dans ce volet. Le rouge doit rester invisible depuis le Plan.
+- **Création** : une page créée avec `parent` apparaît **automatiquement** en bas de la page parent, sans couleur. Pas moyen d'insérer un nouveau bloc `<page url=...>` par `insert_content` (Notion le refuse) : la colorer via `update_content` sur la page parent, en remplaçant le bloc `<page url="...">` existant par sa version `color="red_bg"`.
+- **Édition d'une page existante** : conserver les blocs `<page url="...">` existants — leur omission peut supprimer la sous-page si `allow_deleting_content` est autorisé.
 
-## RÃ¨gle 3 â€” Lister des commandes : format 2 lignes ðŸ› ï¸
+## Règle 2 — Sources & documents : bloc vert en bas de page 🟢
 
-**Quoi** : pour toute page listant des commandes (Docker, CLI, procÃ©dures), **pas de grand tableau multi-colonnes** (Commande | Explication | Arguments). Une commande = **un bloc de 2 lignes** dans le mÃªme Ã©lÃ©ment de liste.
+**Quoi** : tout ajout en fin de page — bloc « Sources » (liens, références, citations de documentation) ou documents joints — va dans un bloc à **fond vert**, en **bas de page**. Jamais au milieu ni en haut. Valeur exacte : `green_bg` (fond), pas `green`.
+
+**Comment** :
+- **Sources** : encapsuler directement le bloc Sources dans `<callout icon="🌐" color="green_bg">` avec un titre descriptif.
+- **Documents envoyés** (PDF, images, fichiers…) : procédure complète → `upload-documents.md`. Rendu final : un bloc unique `<callout icon="📎" color="green_bg">` en bas de page — ligne 1 = titre descriptif (défaut « Sources — documents fournis »), ligne vide, puis un bloc `<file source="file-upload://...">Nom du fichier</file>` par document, séparés par des lignes vides.
+- **Fichiers déjà présents** sur la page (colorer un conteneur vert autour de blocs existants) → `fichiers-existants.md`.
+
+**Piège** : si un upload échoue ou expire → le signaler à TheSkell — **ne jamais prétendre** qu'un fichier a été joint.
+
+## Règle 3 — Lister des commandes : format 2 lignes 🛠️
+
+**Quoi** : pour toute page listant des commandes (Docker, CLI, procédures), **pas de grand tableau multi-colonnes** (Commande | Explication | Arguments). Une commande = **un bloc de 2 lignes** dans le même élément de liste.
 
 **Format** :
-1. **1Ê³áµ‰ ligne** â€” la commande en gras + code inline (`<b><code>â€¦</code></b>`), suivie d'un retour Ã  la ligne forcÃ© (backslash `\` en fin de ligne).
-2. **2áµ‰ ligne** â€” `â€” ` + explication (premier mot en minuscule), puis ` <span color="gray">â–¸</span> ` + les arguments courants, sÃ©parÃ©s par `Â·` s'il y en a plusieurs.
+1. **1ʳᵉ ligne** — la commande en gras + code inline (`<b><code>…</code></b>`), suivie d'un retour à la ligne forcé (backslash `\` en fin de ligne).
+2. **2ᵉ ligne** — `— ` + explication (premier mot en minuscule), puis ` <span color="gray">▸</span> ` + les arguments courants, séparés par `·` s'il y en a plusieurs.
 
 ```markdown
 - <b><code>docker swarm init</code></b>\
-â€” transforme la machine en <b>manager</b> (chef d'orchestre du cluster) <span color="gray">â–¸</span> <b><code>--advertise-addr *IP*</code></b> indispensable si la machine a plusieurs interfaces rÃ©seau
+— transforme la machine en <b>manager</b> (chef d'orchestre du cluster) <span color="gray">▸</span> <b><code>--advertise-addr *IP*</code></b> indispensable si la machine a plusieurs interfaces réseau
 ```
 
-- Sans arguments : s'arrÃªter aprÃ¨s l'explication, sans `â–¸`.
+- Sans arguments : s'arrêter après l'explication, sans `▸`.
 - Placeholders en italique asterisks (`*IP*`, `*service*`).
-- **Tout le contenu est conservÃ©** : on change le contenant, jamais le contenu.
-- Variantes du mÃªme esprit selon le contenu : comparaisons en paires contrastÃ©es (`- ðŸ³ <code>docker run</code> â€¦ â†’ ðŸ <code>docker stack deploy</code> â€¦`), incorrect vs correct (`- âŒ â€¦ â†’ âœ… â€¦`), check-lists en liste **numÃ©rotÃ©e** au mÃªme format, vocabulaire / clÃ©s de config au mÃªme format 2 lignes.
+- **Tout le contenu est conservé** : on change le contenant, jamais le contenu.
+- Variantes du même esprit selon le contenu : comparaisons en paires contrastées (`- 🐳 <code>docker run</code> … → 🐝 <code>docker stack deploy</code> …`), incorrect vs correct (`- ❌ … → ✅ …`), check-lists en liste **numérotée** au même format, vocabulaire / clés de config au même format 2 lignes.
 
-## RÃ¨gle 4 â€” Titres jamais numÃ©rotÃ©s ðŸš«ðŸ”¢
+## Règle 4 — Titres jamais numérotés 🚫🔢
 
-**Quoi** : Ã  la crÃ©ation comme Ã  la modification d'une page, aucun titre de page et aucun heading (H1/H2/H3/H4, toggle ou non) ne porte de **numÃ©rotation de section**.
+**Quoi** : à la création comme à la modification d'une page, aucun titre de page et aucun heading (H1/H2/H3/H4, toggle ou non) ne porte de **numérotation de section**.
 
-- âŒ Interdit : `# 1. Les 3 questions`, `## 2.1 Le DN`, `## Ã‰tape 3 â€” DNS`
-- âœ… AutorisÃ© : `# Les 3 questions`, `## Le DN`, `## DNS et certificats`
-- Emoji d'illustration en tÃªte de titre autorisÃ© (`# ðŸ” Les 3 questions`).
-- L'ordre de lecture est portÃ© par la **position** des headings, pas par des numÃ©ros ; Notion gÃ©nÃ¨re le plan automatiquement dans le volet de droite.
-- Exception : un numÃ©ro qui fait partie du **nom propre** d'un objet (ex. `HTTP/2`, `RFC 6749`, `IPv6`, un nom de version).
+- ❌ Interdit : `# 1. Les 3 questions`, `## 2.1 Le DN`, `## Étape 3 — DNS`
+- ✅ Autorisé : `# Les 3 questions`, `## Le DN`, `## DNS et certificats`
+- Emoji d'illustration en tête de titre autorisé (`# 🔐 Les 3 questions`).
+- L'ordre de lecture est porté par la **position** des headings, pas par des numéros ; Notion génère le plan automatiquement dans le volet de droite.
+- Exception : un numéro qui fait partie du **nom propre** d'un objet (ex. `HTTP/2`, `RFC 6749`, `IPv6`, un nom de version).
 
-## RÃ¨gle 5 â€” Full width & tableaux larges ðŸ“
+## Règle 5 — Full width & tableaux larges 📐
 
 **Pages** :
-- **CrÃ©ation** : activer le **full width** dÃ¨s la crÃ©ation, sauf si la page sert de description ou de rÃ©sumÃ© gÃ©nÃ©ral d'un contenu plus large (page de synthÃ¨se, prÃ©sentation d'une ressource) â†’ largeur par dÃ©faut dans ce cas uniquement.
-- **Ã‰dition d'une page existante** : si TheSkell ne dit rien, conserver son rÃ©glage actuel ; ne basculer en full width que sur demande ou Ã  la crÃ©ation.
-- RÃ©flexe : page qui **hÃ©berge le contenu** (cours, doc dÃ©taillÃ©e, TP) â†’ full width Â· page qui **dÃ©crit ou rÃ©sume** une autre ressource â†’ largeur standard.
+- **Création** : activer le **full width** dès la création, sauf si la page sert de description ou de résumé général d'un contenu plus large (page de synthèse, présentation d'une ressource) → largeur par défaut dans ce cas uniquement.
+- **Édition d'une page existante** : si TheSkell ne dit rien, conserver son réglage actuel ; ne basculer en full width que sur demande ou à la création.
+- Réflexe : page qui **héberge le contenu** (cours, doc détaillée, TP) → full width · page qui **décrit ou résume** une autre ressource → largeur standard.
 
-**Nouveau tableau** (full width ou non) : exploiter au maximum la largeur de la page â€” colonnes dimensionnÃ©es pour remplir l'espace, sans colonne inutilement Ã©troite qui laisse un grand vide Ã  droite.
+**Nouveau tableau** (full width ou non) : exploiter au maximum la largeur de la page — colonnes dimensionnées pour remplir l'espace, sans colonne inutilement étroite qui laisse un grand vide à droite.
 
-**Ã‰largir des tableaux existants** (leÃ§on validÃ©e le 02/12/2026 sur Â« Le Livre de l'AdÃ»naÃ¯que Â») :
-- Un tableau Â« pipe Â» Markdown ne porte **aucune largeur** : le convertir en `<table fit-page-width="true" header-row="true">` avec `<tr>/<th>/<td>`.
-- **`fit-page-width="true"` seul ne suffit pas** : sans `<colgroup>`, Notion rend les colonnes Ã©troites. Toujours ajouter un `<colgroup>` avec des largeurs explicites par colonne.
-- Calcul des largeurs : longueur maximale du texte de chaque colonne, rÃ©partie proportionnellement sur un total ~1000 px, minimum ~100 px par colonne. Ne jamais laisser de largeur `0`/auto, et **ne pas supprimer le colgroup** (le rendu redevient Ã©troit) : pour rÃ©Ã©quilibrer, recalculer les largeurs.
-- Le nombre de `<col>` doit **exactement** correspondre au nombre de colonnes du tableau (vÃ©rifier aprÃ¨s application).
-- Application via `update_content` : **par petits lots synchrones** (5 opÃ©rations max), jamais `allow_async: true` sur des lots volumineux (la tÃ¢che s'enlise Ã  mi-chemin sans erreur).
-- **Ancres uniques obligatoires** : des dizaines de tableaux peuvent partager la mÃªme balise d'ouverture et la mÃªme premiÃ¨re cellule (ex. Â« Mot Â»). Ã‰tendre `old_str` ligne par ligne dans le bloc jusqu'Ã  ce qu'il n'y ait plus qu'une seule occurrence, sinon l'opÃ©ration Ã©choue (Â« multiple matches Â») ou se colle sur le mauvais tableau.
+**Élargir des tableaux existants** (leçon validée le 02/12/2026 sur « Le Livre de l'Adûnaïque ») :
+- Un tableau « pipe » Markdown ne porte **aucune largeur** : le convertir en `<table fit-page-width="true" header-row="true">` avec `<tr>/<th>/<td>`.
+- **`fit-page-width="true"` seul ne suffit pas** : sans `<colgroup>`, Notion rend les colonnes étroites. Toujours ajouter un `<colgroup>` avec des largeurs explicites par colonne.
+- Calcul des largeurs : longueur maximale du texte de chaque colonne, répartie proportionnellement sur un total ~1000 px, minimum ~100 px par colonne. Ne jamais laisser de largeur `0`/auto, et **ne pas supprimer le colgroup** (le rendu redevient étroit) : pour rééquilibrer, recalculer les largeurs.
+- Le nombre de `<col>` doit **exactement** correspondre au nombre de colonnes du tableau (vérifier après application).
+- Application via `update_content` : **par petits lots synchrones** (5 opérations max), jamais `allow_async: true` sur des lots volumineux (la tâche s'enlise à mi-chemin sans erreur).
+- **Ancres uniques obligatoires** : des dizaines de tableaux peuvent partager la même balise d'ouverture et la même première cellule (ex. « Mot »). Étendre `old_str` ligne par ligne dans le bloc jusqu'à ce qu'il n'y ait plus qu'une seule occurrence, sinon l'opération échoue (« multiple matches ») ou se colle sur le mauvais tableau.
 
-**Exemples de rÃ©fÃ©rence** (workspace Notion de TheSkell) :
-- âœ… Contenu en full width + tableau large : Â« S3 - Fondamentaux TCP/IP Â», Â« S2 - Windows10/11 Â» â€” colonne de texte principale qui remplit l'espace, aucun tableau Ã©triquÃ© Ã  gauche.
-- âœ… Exception respectÃ©e : Â« PrÃ©sentation Â» (Beszel) â€” page qui dÃ©crit/rÃ©sume un projet plus large, en largeur par dÃ©faut.
+**Exemples de référence** (workspace Notion de TheSkell) :
+- ✅ Contenu en full width + tableau large : « S3 - Fondamentaux TCP/IP », « S2 - Windows10/11 » — colonne de texte principale qui remplit l'espace, aucun tableau étriqué à gauche.
+- ✅ Exception respectée : « Présentation » (Beszel) — page qui décrit/résume un projet plus large, en largeur par défaut.
 
 ---
 
-## GÃ©nÃ©ral
+## Général
 
-- Sous-pages **et** documents dans la mÃªme page â†’ appliquer les rÃ¨gles 1 et 2 ensemble.
-- Ces couleurs priment sur tout autre choix de style, sauf couleur explicitement demandÃ©e par TheSkell pour la page concernÃ©e.
-- **Jamais de sommaire manuel** (bloc Â« Table des matiÃ¨res Â» ou liste de liens internes en dÃ©but de page) : structurer avec des headings (H1/H2/H3) â€” Notion gÃ©nÃ¨re le plan dans le volet de droite.
+- Sous-pages **et** documents dans la même page → appliquer les règles 1 et 2 ensemble.
+- Ces couleurs priment sur tout autre choix de style, sauf couleur explicitement demandée par TheSkell pour la page concernée.
+- **Jamais de sommaire manuel** (bloc « Table des matières » ou liste de liens internes en début de page) : structurer avec des headings (H1/H2/H3) — Notion génère le plan dans le volet de droite.
 
-**RÃ©flexe Notion en une ligne** : `red_bg` pour les sous-pages (corps de page uniquement) Â· `green_bg` pour les sources en bas Â· 2 lignes pour les commandes Â· jamais de numÃ©ros dans les titres Â· jamais de couleur de fond sur un heading (le rouge ne doit jamais apparaÃ®tre dans le Plan) Â· jamais de sommaire manuel Â· full width Ã  la crÃ©ation (sauf page de description/rÃ©sumÃ©) Â· tableaux qui exploitent toute la largeur (`fit-page-width` **+** colgroup explicite proportionnel au contenu).
+**Réflexe Notion en une ligne** : `red_bg` pour les sous-pages (corps de page uniquement) · `green_bg` pour les sources en bas · 2 lignes pour les commandes · jamais de numéros dans les titres · jamais de couleur de fond sur un heading (le rouge ne doit jamais apparaître dans le Plan) · jamais de sommaire manuel · full width à la création (sauf page de description/résumé) · tableaux qui exploitent toute la largeur (`fit-page-width` **+** colgroup explicite proportionnel au contenu).
 
 ## Fichiers d'appui
 
-- `upload-documents.md` â€” procÃ©dure d'upload de documents envoyÃ©s (RÃ¨gle 2).
-- `fichiers-existants.md` â€” fond vert autour de blocs fichiers dÃ©jÃ  prÃ©sents sur une page (RÃ¨gle 2) : conteneur, round-trip `replace_content`, piÃ¨ges.
+- `upload-documents.md` — procédure d'upload de documents envoyés (Règle 2).
+- `fichiers-existants.md` — fond vert autour de blocs fichiers déjà présents sur une page (Règle 2) : conteneur, round-trip `replace_content`, pièges.

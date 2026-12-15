@@ -1,62 +1,62 @@
-# 03 â€” Mise Ã  jour des candidatures (point post-campagne, tout mÃ©tier)
+# 03 — Mise à jour des candidatures (point post-campagne, tout métier)
 
-DÃ©clencheur : Arnaud demande Â« un point sur les candidatures Â» ou une mise Ã  jour du suivi.
+Déclencheur : Arnaud demande « un point sur les candidatures » ou une mise à jour du suivi.
 
-## ðŸ”„ Ordre Ã  respecter
+## 🔄 Ordre à respecter
 
-1. **Bounces** (emails non aboutis) â†’ 2. **Refus** (libellÃ© Gmail) â†’ 3. **Nouveaux emails** â†’ 4. **Fusion MAJ** â†’ 5. **Livraison + rÃ©cap**.
+1. **Bounces** (emails non aboutis) → 2. **Refus** (libellé Gmail) → 3. **Nouveaux emails** → 4. **Fusion MAJ** → 5. **Livraison + récap**.
 
-## 1ï¸âƒ£ DÃ©tecter les envois qui n'ont pas abouti
+## 1️⃣ Détecter les envois qui n'ont pas abouti
 
 - Gmail : `search_threads` avec `in:anywhere from:mailer-daemon newer_than:Xj` **et** `in:anywhere from:postmaster newer_than:Xj`.
-- Extraire les adresses Ã©chouÃ©es des snippets (regex sur Â« Ã  <email> Â» / Â« to <email> Â»). Pour les corps complets (ex. bounce Gandi Â« Undelivered Mail Returned to Sender Â»), faire `get_thread` et lire le message du daemon, pas celui d'Arnaud.
-- **Quatre types d'Ã©chec Ã  distinguer** (le message du daemon le dit) :
-  - Â« Adresse introuvable Â» â†’ boÃ®te morte â†’ chercher un nouvel email ;
-  - Â« Domaine introuvable Â» â†’ site/boÃ®te morts â†’ chercher un nouvel email ;
-  - Â« Message bloquÃ© Â» â†’ **anti-spam, l'adresse existe** â†’ noter Â« rÃ©essayer ou tÃ©lÃ©phone Â», pas de nouvel email Ã  chercher ;
-  - Â« Groupe fermÃ© Â» (Google Groups/Workspace : Â« the group â€¦ may not exist / only accepts messages from people in its organization Â») â†’ **l'adresse existe mais refuse les expÃ©diteurs externes** â†’ passer par le site/formulaire, ne pas rÃ©essayer ni chercher un nouvel email (cas Kocliko, Maltem â€” 09/11/2026).
-- **Rejet â‰  adresse morte** : un 550 Â« Recipient address rejected Â» alors que l'adresse est **toujours affichÃ©e sur le site officiel** (cas Soors jobs@soors.fr, Truemark â€” 09/11/2026) â†’ noter Â« rÃ©essayer Â», ne pas chercher un nouvel email (le site fait foi).
-- **PiÃ¨ge validÃ©** : l'adresse d'envoi peut exister et relayer vers une boÃ®te finale morte. Toujours croiser le thread Gmail : message envoyÃ© + bounce dans le mÃªme thread = Ã©chec, mÃªme si l'Ã©tat Ã©tait Â« EnvoyÃ© Â».
-- Associer chaque adresse Ã©chouÃ©e Ã  son entreprise via la colonne Contact de la fusion (matching exact sur l'email). Si introuvable : chercher le nom par proximitÃ© (ex. via le domaine de l'adresse).
+- Extraire les adresses échouées des snippets (regex sur « à <email> » / « to <email> »). Pour les corps complets (ex. bounce Gandi « Undelivered Mail Returned to Sender »), faire `get_thread` et lire le message du daemon, pas celui d'Arnaud.
+- **Quatre types d'échec à distinguer** (le message du daemon le dit) :
+  - « Adresse introuvable » → boîte morte → chercher un nouvel email ;
+  - « Domaine introuvable » → site/boîte morts → chercher un nouvel email ;
+  - « Message bloqué » → **anti-spam, l'adresse existe** → noter « réessayer ou téléphone », pas de nouvel email à chercher ;
+  - « Groupe fermé » (Google Groups/Workspace : « the group … may not exist / only accepts messages from people in its organization ») → **l'adresse existe mais refuse les expéditeurs externes** → passer par le site/formulaire, ne pas réessayer ni chercher un nouvel email (cas Kocliko, Maltem — 09/11/2026).
+- **Rejet ≠ adresse morte** : un 550 « Recipient address rejected » alors que l'adresse est **toujours affichée sur le site officiel** (cas Soors jobs@soors.fr, Truemark — 09/11/2026) → noter « réessayer », ne pas chercher un nouvel email (le site fait foi).
+- **Piège validé** : l'adresse d'envoi peut exister et relayer vers une boîte finale morte. Toujours croiser le thread Gmail : message envoyé + bounce dans le même thread = échec, même si l'état était « Envoyé ».
+- Associer chaque adresse échouée à son entreprise via la colonne Contact de la fusion (matching exact sur l'email). Si introuvable : chercher le nom par proximité (ex. via le domaine de l'adresse).
 
-## 2ï¸âƒ£ RepÃ©rer les refus
+## 2️⃣ Repérer les refus
 
-- LibellÃ© Gmail des refus : **dÃ©fini dans `metiers/<mÃ©tier>/PROFIL.md`**. Rechercher par `label:<nom>` ; si 0 rÃ©sultat, rÃ©essayer avec l'ID et `in:anywhere`.
-- Filtrer les messages d'Arnaud (ses propres envois sont dans les mÃªmes threads) ; ne garder que les rÃ©ponses des entreprises.
-- Mapper l'expÃ©diteur â†’ entreprise via la colonne Contact. Certains refus concernent d'anciennes candidatures hors campagne : vÃ©rifier si l'Ã‰tat de la ligne doit Ãªtre requalifiÃ© (ex. Â« Pas de rÃ©ponse Â» â†’ Â« RÃ©ponse nÃ©gative Â»).
-- **RÃ©ponses qui rÃ©vÃ¨lent la nature de la structure** (rÃ¨gle du 04/12/2026) : l'email prÃ©sent la structure comme une **association**, une structure **sans service en interne** ou un **auto-entrepreneur** â†’ ce n'est pas un refus : requalifier la ligne Ã  l'Ã‰tat **`Pas de service`** (convention ci-dessous, section 4).
+- Libellé Gmail des refus : **défini dans `metiers/<métier>/PROFIL.md`**. Rechercher par `label:<nom>` ; si 0 résultat, réessayer avec l'ID et `in:anywhere`.
+- Filtrer les messages d'Arnaud (ses propres envois sont dans les mêmes threads) ; ne garder que les réponses des entreprises.
+- Mapper l'expéditeur → entreprise via la colonne Contact. Certains refus concernent d'anciennes candidatures hors campagne : vérifier si l'État de la ligne doit être requalifié (ex. « Pas de réponse » → « Réponse négative »).
+- **Réponses qui révèlent la nature de la structure** (règle du 04/12/2026) : l'email présent la structure comme une **association**, une structure **sans service en interne** ou un **auto-entrepreneur** → ce n'est pas un refus : requalifier la ligne à l'État **`Pas de service`** (convention ci-dessous, section 4).
 
-## 3ï¸âƒ£ Chercher les nouveaux emails
+## 3️⃣ Chercher les nouveaux emails
 
 - Une recherche web par entreprise (`<nom> <ville> email contact`), puis **ouvrir les pages prometteuses** (site officiel, /contact, annuaires pro) et extraire les emails.
-- Sources jugÃ©es fiables : le site officiel de l'entreprise, les annuaires pro (ex. ALEOU, AFCA). En Ã©chec : sites full-JS, Facebook, societe.com (emails masquÃ©s).
-- **Jamais inventer ni corriger au hasard** : une coquille Ã©vidente (ex. `gmail.fr`â†’`gmail.com`) doit Ãªtre confirmÃ©e par une source avant utilisation.
-- Ceux qu'on ne trouve pas â†’ liste explicite Â« recherche manuelle Â» pour Arnaud, avec la meilleure piste (formulaire, tÃ©lÃ©phone, Facebook, contact nominatif).
+- Sources jugées fiables : le site officiel de l'entreprise, les annuaires pro (ex. ALEOU, AFCA). En échec : sites full-JS, Facebook, societe.com (emails masqués).
+- **Jamais inventer ni corriger au hasard** : une coquille évidente (ex. `gmail.fr`→`gmail.com`) doit être confirmée par une source avant utilisation.
+- Ceux qu'on ne trouve pas → liste explicite « recherche manuelle » pour Arnaud, avec la meilleure piste (formulaire, téléphone, Facebook, contact nominatif).
 
-## 4ï¸âƒ£ Construire la fusion MAJ
+## 4️⃣ Construire la fusion MAJ
 
-Lire la fusion la plus rÃ©cente (ou la feuille principale si Arnaud y a collÃ©), appliquer les updates, puis `create_file` (CSV â†’ Google Sheet) dans le dossier Drive d'Arnaud.
+Lire la fusion la plus récente (ou la feuille principale si Arnaud y a collé), appliquer les updates, puis `create_file` (CSV → Google Sheet) dans le dossier Drive d'Arnaud.
 
-**Conventions de mise Ã  jour :**
+**Conventions de mise à jour :**
 
-| Cas | Ã‰tat | Contact | Notes |
+| Cas | État | Contact | Notes |
 |---|---|---|---|
-| Refus reÃ§u | `RÃ©ponse nÃ©gative` | inchangÃ© | `Refus reÃ§u par email le JJ/MM/AAAA ; envoi, <source>, par email` |
-| RÃ©ponse rÃ©vÃ©lant une association, un auto-entrepreneur ou une structure sans service interne (04/12/2026) | `Pas de service` | inchangÃ© | `<nature rÃ©vÃ©lÃ©e> - pas de service en interne (rÃ©ponse du JJ/MM/AAAA)` |
-| Refus via plateforme (Indeed/Recruitee) | `RÃ©ponse nÃ©gative` | inchangÃ© | `Refus via <plateforme> (mois AAAA)` |
-| Bounce + nouvel email trouvÃ© | `Ã‰chec envoi` | **nouvel email** | `Email rebondi ; nouvel email <X> - Ã  renvoyer` |
-| Bounce sans email trouvÃ© | `Ã‰chec envoi` | inchangÃ© | `Email rebondi ; pas d'email public - <piste (formulaire/tÃ©lÃ©phone/Facebook)>` |
-| Bounce anti-spam | `Ã‰chec envoi` | inchangÃ© | `Message bloquÃ© par le serveur destinataire (anti-spam) - rÃ©essayer ou tÃ©lÃ©phone` |
-| Bounce groupe fermÃ© (Google Groups/Workspace) | `Ã‰chec envoi` | inchangÃ© | `Groupe Google fermÃ© aux expÃ©diteurs externes - passer par le site ou le formulaire` |
-| Bounce Â« rejetÃ©e mais toujours affichÃ©e sur le site officiel Â» | `Ã‰chec envoi` | inchangÃ© | `adresse rejetÃ©e (550) mais toujours officielle - rÃ©essayer` |
-| Bounce/Ã©chec avec formulaire en ligne trouvÃ© | `Ã‰chec envoi` | **lien du formulaire** (Ã  la place de l'email) | note avec la cause du rebond + piste â€” convention Arnaud du 02/11/2026 |
-| Email retrouvÃ© aprÃ¨s un premier Ã©chec de recherche | `Pas envoyÃ©` | nouvel email | `Email trouvÃ© : <X> - Ã  envoyer` |
-| Relance Ã©chouÃ©e (ligne dÃ©jÃ  existante) | inchangÃ© (l'envoi d'origine a abouti) | inchangÃ© | conserver la note + `relance auto JJ/MM/AAAA Ã©chouÃ©e (<adresse> invalide) - rÃ©essayer via <bonne adresse>` |
+| Refus reçu | `Réponse négative` | inchangé | `Refus reçu par email le JJ/MM/AAAA ; envoi, <source>, par email` |
+| Réponse révélant une association, un auto-entrepreneur ou une structure sans service interne (04/12/2026) | `Pas de service` | inchangé | `<nature révélée> - pas de service en interne (réponse du JJ/MM/AAAA)` |
+| Refus via plateforme (Indeed/Recruitee) | `Réponse négative` | inchangé | `Refus via <plateforme> (mois AAAA)` |
+| Bounce + nouvel email trouvé | `Échec envoi` | **nouvel email** | `Email rebondi ; nouvel email <X> - à renvoyer` |
+| Bounce sans email trouvé | `Échec envoi` | inchangé | `Email rebondi ; pas d'email public - <piste (formulaire/téléphone/Facebook)>` |
+| Bounce anti-spam | `Échec envoi` | inchangé | `Message bloqué par le serveur destinataire (anti-spam) - réessayer ou téléphone` |
+| Bounce groupe fermé (Google Groups/Workspace) | `Échec envoi` | inchangé | `Groupe Google fermé aux expéditeurs externes - passer par le site ou le formulaire` |
+| Bounce « rejetée mais toujours affichée sur le site officiel » | `Échec envoi` | inchangé | `adresse rejetée (550) mais toujours officielle - réessayer` |
+| Bounce/échec avec formulaire en ligne trouvé | `Échec envoi` | **lien du formulaire** (à la place de l'email) | note avec la cause du rebond + piste — convention Arnaud du 02/11/2026 |
+| Email retrouvé après un premier échec de recherche | `Pas envoyé` | nouvel email | `Email trouvé : <X> - à envoyer` |
+| Relance échouée (ligne déjà existante) | inchangé (l'envoi d'origine a abouti) | inchangé | conserver la note + `relance auto JJ/MM/AAAA échouée (<adresse> invalide) - réessayer via <bonne adresse>` |
 
-- Date derniÃ¨re candidature â†’ JJ/MM/AAAA pour les refus.
-- Si la note standard change (ex. Â« Envoi, <source>, par email Â»), l'appliquer Ã  toutes les lignes non concernÃ©es par les updates.
+- Date dernière candidature → JJ/MM/AAAA pour les refus.
+- Si la note standard change (ex. « Envoi, <source>, par email »), l'appliquer à toutes les lignes non concernées par les updates.
 
-## 5ï¸âƒ£ Livraison
+## 5️⃣ Livraison
 
-- **VÃ©rifier avant de livrer** : relire le fichier crÃ©Ã© (compter les lignes, spot-check une ligne de chaque type â€” refus, Ã©chec avec nouvel email, ligne ordinaire). Ne jamais livrer une fusion non relue.
-- RÃ©cap pour Arnaud : tableau des nouveaux emails trouvÃ©s (avec sources), liste Â« recherche manuelle Â» avec pistes, liste des refus, nombre de lignes modifiÃ©es, fichiers obsolÃ¨tes Ã  supprimer (toute fusion prÃ©cÃ©dente remplacÃ©e par la nouvelle).
+- **Vérifier avant de livrer** : relire le fichier créé (compter les lignes, spot-check une ligne de chaque type — refus, échec avec nouvel email, ligne ordinaire). Ne jamais livrer une fusion non relue.
+- Récap pour Arnaud : tableau des nouveaux emails trouvés (avec sources), liste « recherche manuelle » avec pistes, liste des refus, nombre de lignes modifiées, fichiers obsolètes à supprimer (toute fusion précédente remplacée par la nouvelle).

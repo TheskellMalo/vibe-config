@@ -8,23 +8,42 @@
 # Resolution du manifeste : <depot>/manifest.toml, sinon celui du clone hebergeant ce script
 # ($(dirname $0)/..). Le manifeste n'est PAS deploye dans ~/.vibe.
 # Usage :
-#   bash scripts/verify-import.sh pre  <chemin-du-depot>                  # depot source (variantes -linux)
-#   bash scripts/verify-import.sh post [<VIBE_HOME>]                      # ~/.vibe apres import
-#   bash scripts/verify-import.sh both <chemin-du-depot> [<VIBE_HOME>]    # les deux (defaut)
+#   bash scripts/verify-import.sh pre  [--profile X] <chemin-du-depot>   # depot source (variantes -linux)
+#   bash scripts/verify-import.sh post [--profile X] [<VIBE_HOME>]        # ~/.vibe apres import
+#   bash scripts/verify-import.sh both [--profile X] <depot> [<VIBE_HOME>] # les deux (defaut)
+#   --profile : en post, seules les entrees de ce profil sont verifiees (les autres ne sont
+#   pas deployees). Defaut : $VIBE_PROFILE, sinon $VIBE_HOME/.vibe-profile, sinon "desktop".
+#   En pre, tout le depot est verifie (tous profils confondus).
 # Sortie : une ligne OK/FAIL par fichier + resume ; exit 0 si tout est OK, 1 sinon.
 
 set -euo pipefail
 MODE="${1:-both}"
 REPO=""
 VIBE_HOME="$HOME/.vibe"
+POSITIONAL=()
+prev=""
+for a in "$@"; do
+  if [ "$prev" = "--profile" ]; then PROFILE="$a"; prev=""; continue; fi
+  case "$a" in
+    --profile=*) PROFILE="${a#--profile=}" ;;
+    --profile) prev="$a" ;;
+    *) POSITIONAL+=("$a") ;;
+  esac
+  prev="$a"
+done
+MODE="${POSITIONAL[0]:-both}"
 if [ "$MODE" = "post" ]; then
-  VIBE_HOME="${2:-$VIBE_HOME}"
+  VIBE_HOME="${POSITIONAL[1]:-$VIBE_HOME}"
 else
-  REPO="${2:-}"
-  VIBE_HOME="${3:-$VIBE_HOME}"
+  REPO="${POSITIONAL[1]:-}"
+  VIBE_HOME="${POSITIONAL[2]:-$VIBE_HOME}"
 fi
+if [ -z "${PROFILE:-}" ] && [ -n "${VIBE_PROFILE:-}" ]; then PROFILE="$VIBE_PROFILE"; fi
+if [ -z "${PROFILE:-}" ] && [ -f "$VIBE_HOME/.vibe-profile" ]; then PROFILE="$(tr -d '[:space:]' < "$VIBE_HOME/.vibe-profile")"; fi
+if [ -z "${PROFILE:-}" ]; then PROFILE="desktop"; fi
 FAILURES=0
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+echo "Profil de surface : $PROFILE (pre : tout le depot ; post : entrees du profil uniquement)"
 
 # --- manifest.toml : source unique de verite (parseur awk, bash 3.2, sans dependance) ---
 # Tolere CRLF et BOM en lecture ; refuse tout ecart de format par un message explicite.
@@ -180,6 +199,12 @@ if [ "$MODE" = "pre" ] || [ "$MODE" = "both" ]; then
       check_file "repo/$rel" "$REPO/$rel" "$ph" "$mj" || true
       i=$((i + 1))
     done
+    # surcouches des profils (profiles/*) : controlees aussi en pre
+    if [ -d "$REPO/profiles" ]; then
+      while IFS= read -r f; do
+        check_file "repo/$f" "$REPO/$f" 2 1 || true
+      done < <(find "$REPO/profiles" -type f | sed "s|^$REPO/||")
+    fi
     i=1; n="$(mf_rows hook)"
     while [ "$i" -le "$n" ]; do
       h="$(mf_get hook "$i" name)"
@@ -192,12 +217,17 @@ if [ "$MODE" = "pre" ] || [ "$MODE" = "both" ]; then
 fi
 
 if [ "$MODE" = "post" ] || [ "$MODE" = "both" ]; then
-  echo "=== POST : ~/.vibe ($VIBE_HOME) apres import ==="
+  echo "=== POST : ~/.vibe ($VIBE_HOME) apres import (profil $PROFILE) ==="
   i=1; n="$(mf_rows file)"
   while [ "$i" -le "$n" ]; do
     d="$(mf_get file "$i" dest)"
     ph="$(mf_get file "$i" ph_post)"
     mj="$(mf_get file "$i" moj)"
+    prof="$(mf_get file "$i" profile)"; [ -z "$prof" ] && prof="all"
+    if [ "$prof" != "all" ] && [ "$prof" != "$PROFILE" ]; then
+      echo "SKIP (profile=$prof != $PROFILE) : $d"
+      i=$((i + 1)); continue
+    fi
     check_file "vibe/$d" "$VIBE_HOME/$d" "$ph" "$mj" || true
     i=$((i + 1))
   done
@@ -206,6 +236,11 @@ if [ "$MODE" = "post" ] || [ "$MODE" = "both" ]; then
     h="$(mf_get hook "$i" name)"
     ph="$(mf_get hook "$i" ph_post)"
     mj="$(mf_get hook "$i" moj)"
+    prof="$(mf_get hook "$i" profile)"; [ -z "$prof" ] && prof="all"
+    if [ "$prof" != "all" ] && [ "$prof" != "$PROFILE" ]; then
+      echo "SKIP (profile=$prof != $PROFILE) : hooks/$h"
+      i=$((i + 1)); continue
+    fi
     check_file "vibe/hooks/$h" "$VIBE_HOME/hooks/$h" "$ph" "$mj" || true
     i=$((i + 1))
   done

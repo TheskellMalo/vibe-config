@@ -12,7 +12,12 @@
 #   tpl     = 1 : templating des placeholders __USERPROFILE* a l'import et au sync ;
 #   ph_pre  = placeholders dans le depot : 0 interdits / 1 attendus / 2 optionnels ;
 #   ph_post = placeholders dans ~/.vibe apres import : 0 interdits ;
-#   moj     = controle mojibake cp1252 : 1 oui / 0 non.
+#   moj     = controle mojibake cp1252 : 1 oui / 0 non ;
+#   profile = surface cible : "all" (defaut, importe partout), "desktop", "cli", "web".
+#             La racine du depot reste le profil "web" (lu tel quel par la synchro compte
+#             cote serveur Mistral) ; les postes locaux choisissent leur profil via
+#             --profile / VIBE_PROFILE (persiste dans ~/.vibe/.vibe-profile).
+#             "web" n'est jamais importe en local (pas de poste web local).
 
 version = 1
 
@@ -26,6 +31,7 @@ tpl = 1
 ph_pre = 0
 ph_post = 0
 moj = 1
+profile = "all"
 
 [[file]]
 win = "config.toml"
@@ -35,6 +41,7 @@ tpl = 1
 ph_pre = 1
 ph_post = 0
 moj = 1
+profile = "all"
 
 [[file]]
 win = "hooks.toml"
@@ -44,26 +51,30 @@ tpl = 0
 ph_pre = 0
 ph_post = 0
 moj = 1
+profile = "all"
 
-# Variante Windows+WSL de hooks.toml (copiee telle quelle ; l'import la choisit comme
-# source de hooks.toml quand WSL est present).
+# Variante Windows+WSL de hooks.toml, specifique au profil desktop (copiee telle quelle ;
+# l'import la choisit comme source de hooks.toml quand WSL est present ET profil=desktop).
+
 [[file]]
-win = "hooks-windows-wsl.toml"
-linux = "hooks-windows-wsl.toml"
+win = "profiles/desktop/hooks-windows-wsl.toml"
+linux = "profiles/desktop/hooks-windows-wsl.toml"
 dest = "hooks-windows-wsl.toml"
 tpl = 0
 ph_pre = 0
 ph_post = 0
 moj = 1
+profile = "desktop"
 
 [[file]]
-win = "ui_startup_config.json"
-linux = "ui_startup_config.json"
+win = "profiles/desktop/ui_startup_config.json"
+linux = "profiles/desktop/ui_startup_config.json"
 dest = "ui_startup_config.json"
 tpl = 1
 ph_pre = 0
 ph_post = 0
 moj = 0
+profile = "desktop"
 
 [[file]]
 win = "trusted_folders.toml"
@@ -73,6 +84,7 @@ tpl = 1
 ph_pre = 0
 ph_post = 0
 moj = 1
+profile = "all"
 
 # Fichiers de hooks/ verifies par verify-import.
 # L'import copie TOUS les fichiers top-level de hooks/ : cette liste ne pilote que verify.
@@ -82,29 +94,36 @@ name = "config-guard.sh"
 ph_pre = 2
 ph_post = 0
 moj = 1
+profile = "all"
 
 [[hook]]
 name = "skill-activation.sh"
 ph_pre = 2
 ph_post = 0
 moj = 1
+profile = "all"
 
 [[hook]]
 name = "README.md"
 ph_pre = 2
 ph_post = 0
 moj = 1
+profile = "all"
 
 # Repertoires copies en binaire (recursif, aucun templating, aucun controle de contenu).
 
 [[dir]]
 path = "skills"
+profile = "all"
 
 [[dir]]
 path = "skills-registry-cache/store"
+profile = "all"
 
 [[dir]]
 path = "hooks/tools"
+profile = "all"
 
 [[dir]]
 path = "knowledge"
+profile = "all"

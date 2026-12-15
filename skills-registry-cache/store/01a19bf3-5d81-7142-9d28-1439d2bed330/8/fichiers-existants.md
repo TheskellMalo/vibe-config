@@ -2,42 +2,42 @@
 
 ## Contexte
 
-Les blocs `<file>` de Notion **ignorent silencieusement l'attribut `color="..._bg"`** : impossible de colorer individuellement un bloc fichier. Solution validÃ©e : englober les fichiers dans un **conteneur Ã  fond vert**.
+Les blocs `<file>` de Notion **ignorent silencieusement l'attribut `color="..._bg"`** : impossible de colorer individuellement un bloc fichier. Solution validée : englober les fichiers dans un **conteneur à fond vert**.
 
-- Documents fraÃ®chement uploadÃ©s â†’ suivre `upload-documents.md` (callout vert + `<file source="file-upload://...">`).
-- Blocs fichiers **dÃ©jÃ  prÃ©sents** sur la page (ex. PDF glissÃ©s-dÃ©posÃ©s Ã  la main) â†’ procÃ©dure ci-dessous.
+- Documents fraîchement uploadés → suivre `upload-documents.md` (callout vert + `<file source="file-upload://...">`).
+- Blocs fichiers **déjà présents** sur la page (ex. PDF glissés-déposés à la main) → procédure ci-dessous.
 
-## ProcÃ©dure (validÃ©e le 2026-10-23, pages Â« S1 - RentrÃ©e@ Â» puis Â« S2 - Windows10/11 Â»)
+## Procédure (validée le 2026-10-23, pages « S1 - Rentrée@ » puis « S2 - Windows10/11 »)
 
 1. Lire la spec : `notion_fetch` avec `id = "notion://docs/notion-flavored-markdown-spec"`.
 2. Fetch de la page : `notion_fetch` sur l'ID de la page.
-3. Extraire le markdown entre `<content>` et `</content>` (le retour peut Ãªtre enveloppÃ© : `structured_content` ou `content[].text` en JSON â€” parser en consÃ©quence).
-4. RepÃ©rer les blocs fichiers par regex : `/<file [^>]*notion-file-block[^>]*\/>/g`. Les garder **Ã  l'identique** (les sources `notion-file-block://` sont stables et doivent Ãªtre prÃ©servÃ©es telles quelles).
-5. Englober dans le conteneur vert (callout RÃ¨gle 2 validÃ©, ou `<quote>` â€” les deux acceptent les blocs fichiers comme enfants) :
+3. Extraire le markdown entre `<content>` et `</content>` (le retour peut être enveloppé : `structured_content` ou `content[].text` en JSON — parser en conséquence).
+4. Repérer les blocs fichiers par regex : `/<file [^>]*notion-file-block[^>]*\/>/g`. Les garder **à l'identique** (les sources `notion-file-block://` sont stables et doivent être préservées telles quelles).
+5. Englober dans le conteneur vert (callout Règle 2 validé, ou `<quote>` — les deux acceptent les blocs fichiers comme enfants) :
 
-   <callout icon="ðŸ“Ž" color="green_bg">
-   Titre descriptif (ex. Â« Sources â€” supports de la semaine (PDF fournis) Â»), puis ligne vide, puis un bloc <file> par document, sÃ©parÃ©s par des lignes vides.
+   <callout icon="📎" color="green_bg">
+   Titre descriptif (ex. « Sources — supports de la semaine (PDF fournis) »), puis ligne vide, puis un bloc <file> par document, séparés par des lignes vides.
    </callout>
 
-   Variante vÃ©rifiÃ©e : `<quote color="green_bg">Titreâ€¦</quote>` autour de la sÃ©quence des `<file />`.
-   Titre validÃ© pour les pages de cours TSSR (reprise du style S1) : `ðŸ“š <b>Supports PDF de la semaine N</b> â€” cliquer sur un fichier pour l'ouvrir.` (adapter N au numÃ©ro de semaine).
-6. Appliquer via **`replace_content`** (et non `update_content`) : `notion_update_page` avec `command = "replace_content"`, `new_str` = contenu modifiÃ©, `allow_async = false`. RÃ©aliser fetch â†’ modification â†’ update **dans la mÃªme exÃ©cution** (pas de transcription manuelle des tags).
-7. VÃ©rifier par re-fetch : les `<file>` intacts (mÃªme nombre, mÃªme ordre) Ã  l'intÃ©rieur du conteneur vert. Compter aussi titres/tableaux/callouts avant/aprÃ¨s : l'Ã©cart doit correspondre exactement Ã  la transformation voulue (ex. S2 : âˆ’1 titre Â« Sources Â», +1 callout, 8 fichiers conservÃ©s) â€” preuve qu'aucun autre bloc n'a bougÃ©.
+   Variante vérifiée : `<quote color="green_bg">Titre…</quote>` autour de la séquence des `<file />`.
+   Titre validé pour les pages de cours TSSR (reprise du style S1) : `📚 <b>Supports PDF de la semaine N</b> — cliquer sur un fichier pour l'ouvrir.` (adapter N au numéro de semaine).
+6. Appliquer via **`replace_content`** (et non `update_content`) : `notion_update_page` avec `command = "replace_content"`, `new_str` = contenu modifié, `allow_async = false`. Réaliser fetch → modification → update **dans la même exécution** (pas de transcription manuelle des tags).
+7. Vérifier par re-fetch : les `<file>` intacts (même nombre, même ordre) à l'intérieur du conteneur vert. Compter aussi titres/tableaux/callouts avant/après : l'écart doit correspondre exactement à la transformation voulue (ex. S2 : −1 titre « Sources », +1 callout, 8 fichiers conservés) — preuve qu'aucun autre bloc n'a bougé.
 
-## Diagnostic par Â« oracles Â» (si un `old_str` ne matche pas)
+## Diagnostic par « oracles » (si un `old_str` ne matche pas)
 
-Test inoffensif Ã  `update_content` : `old_str` = le bloc Ã  tester, `new_str` = le mÃªme + un blanc. Lire l'erreur :
+Test inoffensif à `update_content` : `old_str` = le bloc à tester, `new_str` = le même + un blanc. Lire l'erreur :
 
-- Â« **No matches found** Â» â†’ ce bloc n'est pas corrÃ©lable sous cette forme ;
-- toute autre erreur de validation â†’ le bloc matche (le problÃ¨me est ailleurs).
+- « **No matches found** » → ce bloc n'est pas corrélable sous cette forme ;
+- toute autre erreur de validation → le bloc matche (le problème est ailleurs).
 
-ConstatÃ© le 2026-10-23 : les blocs **texte/titres matchent** normalement ; seuls les **blocs `<file>` ne matchent jamais**, quelle que soit la forme testÃ©e (params complets, `&` vs `&amp;`, sans params, sans espace avant `/>`).
+Constaté le 2026-10-23 : les blocs **texte/titres matchent** normalement ; seuls les **blocs `<file>` ne matchent jamais**, quelle que soit la forme testée (params complets, `&` vs `&amp;`, sans params, sans espace avant `/>`).
 
-## PiÃ¨ges rencontrÃ©s (Ã  Ã©viter)
+## Pièges rencontrés (à éviter)
 
-- `update_content` avec `old_str` = le tag `<file ... />` exact du fetch â†’ **Â« No matches found** Â», mÃªme avec les Ã©chappements testÃ©s : le moteur de matching utilise une forme canonique interne diffÃ©rente du rendu du fetch. **Contourner avec `replace_content`** (round-trip complet).
-- Conteneur construit **en deux opÃ©rations** (ouverture puis fermeture) â†’ erreur Â« Trailing unclosed Notion Markdown vNext tags were auto-closed Â» et l'appel Ã©choue **sans rien appliquer**. Un conteneur qui englobe des blocs existants ne se construit jamais par morceaux â†’ une seule opÃ©ration ; comme les `<file>` ne matchent pas, c'est `replace_content` qui tranche.
-- Un **oracle qui rÃ©ussit modifie rÃ©ellement la page** : ne tester que des changements de blanc inoffensifs, Ã©crasÃ©s par le `replace_content` final.
-- `color="green_bg"` directement sur `<file>` : **silencieusement abandonnÃ©** par Notion. Toujours confirmer par un re-fetch que l'attribut n'a pas Ã©tÃ© conservÃ© avant d'annoncer un succÃ¨s.
-- Underscores Ã©chappÃ©s dans le markdown stockÃ© (`ITE7\_Chp1.pdf`) : ne jamais retaper les tags Ã  la main â€” toujours les extraire du fetch et les modifier par programme.
-- AprÃ¨s chaque `replace_content` : vÃ©rifier que le **nombre de fichiers est identique** avant/aprÃ¨s (aucune perte de piÃ¨ces jointes).
+- `update_content` avec `old_str` = le tag `<file ... />` exact du fetch → **« No matches found** », même avec les échappements testés : le moteur de matching utilise une forme canonique interne différente du rendu du fetch. **Contourner avec `replace_content`** (round-trip complet).
+- Conteneur construit **en deux opérations** (ouverture puis fermeture) → erreur « Trailing unclosed Notion Markdown vNext tags were auto-closed » et l'appel échoue **sans rien appliquer**. Un conteneur qui englobe des blocs existants ne se construit jamais par morceaux → une seule opération ; comme les `<file>` ne matchent pas, c'est `replace_content` qui tranche.
+- Un **oracle qui réussit modifie réellement la page** : ne tester que des changements de blanc inoffensifs, écrasés par le `replace_content` final.
+- `color="green_bg"` directement sur `<file>` : **silencieusement abandonné** par Notion. Toujours confirmer par un re-fetch que l'attribut n'a pas été conservé avant d'annoncer un succès.
+- Underscores échappés dans le markdown stocké (`ITE7\_Chp1.pdf`) : ne jamais retaper les tags à la main — toujours les extraire du fetch et les modifier par programme.
+- Après chaque `replace_content` : vérifier que le **nombre de fichiers est identique** avant/après (aucune perte de pièces jointes).

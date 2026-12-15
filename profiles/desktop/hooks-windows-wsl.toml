@@ -1,0 +1,20 @@
+# User-level hooks for Mistral Vibe.
+# Sur ce poste (hote Windows, pas de Git Bash), Vibe spawn les hooks via cmd.exe,
+# qui ne gere pas les guillemets autour d'un chemin contenant un espace
+# ("Arnaud Mallard") -> exit 127, erreur affichee a chaque tour.
+# Fix : chemin SANS espace via le symlink /mnt/c/vibe-hooks -> ~/.vibe/hooks,
+# et commande sans guillemets (valide sous cmd.exe, PowerShell, /bin/sh et bash).
+
+[[hooks]]
+name = "ConfigGuard"
+type = "pre_agent"
+command = 'bash /mnt/c/vibe-hooks/config-guard.sh'
+timeout = 15.0
+description = "Garde-fou anti-regression (ajoute 2026-12-14 apres l'import du depot vibe-config) : valide ~/.vibe/config.toml contre le schema officiel 'vibe config schema' (cache 1h) + parse TOML/JSON. Invalide -> avertissement injecte en additional_context. Fail open. Logique : hooks/tools/config_guard.py."
+
+[[hooks]]
+name = "SkillActivation"
+type = "pre_agent"
+command = 'bash /mnt/c/vibe-hooks/skill-activation.sh'
+timeout = 10.0
+description = "Equivalence Vibe des hooks d'activation de skills des repos d'origine (ex. caveman-mode-tracker.js de JuliusBrussee/caveman dans Claude Code) : detecte les declencheurs dans le prompt utilisateur et injecte le SKILL.md de la skill *-vibe concernee en additional_context (persiste toute la session ; etat dans hooks/.state/<session_id>.json). Declencheurs: caveman-vibe, algorithmic-art-vibe, canvas-design-vibe, brand-guidelines-vibe, frontend-design-vibe. Fail open. Logique : hooks/tools/skill_activation.py. Prend effet a la prochaine session."

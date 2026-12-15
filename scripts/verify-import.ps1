@@ -4,7 +4,9 @@ param(
   [string]$VibeHome = (Join-Path $env:USERPROFILE '.vibe'),
   [string]$Manifest = '',
   [ValidateSet('Pre','Post','Both')]
-  [string]$Mode = 'Both'
+  [string]$Mode = 'Both',
+  [ValidateSet('all','desktop','cli','')]
+  [string]$Profile = ''
 )
 # verify-import.ps1 - Verifie l'encodage de vibe-config avant (Pre : depot source) et apres (Post : ~/.vibe) import.
 # Fichiers et drapeaux pilotes par manifest.toml (source unique de verite, cf. racine du depot).
@@ -125,6 +127,7 @@ function Get-MfValue {
 }
 function Get-MfStr { param($Rec, [string]$Key) return [string](Get-MfValue -Rec $Rec -Key $Key) }
 function Get-MfInt { param($Rec, [string]$Key, [int]$Default = -1) return [int](Get-MfValue -Rec $Rec -Key $Key -Default $Default) }
+function Get-MfProfile { param($Rec) if ($Rec.ContainsKey('profile')) { return [string]$Rec['profile'] } return 'all' }
 
 $script:failures = 0
 
@@ -165,6 +168,15 @@ if (-not $Manifest) { Write-Output 'ERREUR : manifest.toml introuvable (-Manifes
 try { $mf = Read-Manifest -Path $Manifest }
 catch { Write-Output ('ERREUR : ' + $_.Exception.Message); exit 1 }
 
+# --- profil de surface : -Profile > $VIBE_PROFILE > $VibeHome/.vibe-profile > defaut desktop ---
+if (-not $Profile) { $Profile = [string]$env:VIBE_PROFILE }
+if (-not $Profile) {
+  $pp = Join-Path $VibeHome '.vibe-profile'
+  if (Test-Path -LiteralPath $pp) { $Profile = (Get-Content -LiteralPath $pp -Raw).Trim() }
+}
+if (-not $Profile) { $Profile = 'desktop' }
+Write-Output ('Profil de surface : ' + $Profile + ' (pre : tout le depot ; post : entrees du profil uniquement)')
+
 if ($Mode -eq 'Pre' -or $Mode -eq 'Both') {
   if (-not $Repo) {
     Write-Output 'PRE IGNORE : -Repo absent (donner le chemin du depot vibe-config)'
@@ -182,17 +194,27 @@ if ($Mode -eq 'Pre' -or $Mode -eq 'Both') {
       $n = Get-MfStr -Rec $rec -Key 'name'
       Check-File ('repo/hooks/' + $n) (Join-Path $Repo ('hooks\' + $n)) (Get-MfInt -Rec $rec -Key 'ph_pre') (Get-MfInt -Rec $rec -Key 'moj')
     }
+    $profDir = Join-Path $Repo 'profiles'
+    if (Test-Path -LiteralPath $profDir) {
+      foreach ($f in (Get-ChildItem -LiteralPath $profDir -Recurse -File)) {
+        Check-File ('repo/' + $f.FullName.Substring($Repo.Length + 1)) $f.FullName 2 1
+      }
+    }
   }
 }
 
 if ($Mode -eq 'Post' -or $Mode -eq 'Both') {
-  Write-Output ('=== POST : (' + $VibeHome + ') apres import ===')
+  Write-Output ('=== POST : (' + $VibeHome + ') apres import (profil ' + $Profile + ') ===')
   foreach ($rec in $mf.Files) {
+    $prof = Get-MfProfile -Rec $rec
+    if ($prof -ne 'all' -and $prof -ne $Profile) { Write-Output ('SKIP (profile=' + $prof + ' != ' + $Profile + ') : ' + (Get-MfStr -Rec $rec -Key 'dest')); continue }
     $n = Get-MfStr -Rec $rec -Key 'dest'
     Check-File ('vibe/' + $n) (Join-Path $VibeHome $n) (Get-MfInt -Rec $rec -Key 'ph_post') (Get-MfInt -Rec $rec -Key 'moj')
   }
   foreach ($rec in $mf.Hooks) {
+    $prof = Get-MfProfile -Rec $rec
     $n = Get-MfStr -Rec $rec -Key 'name'
+    if ($prof -ne 'all' -and $prof -ne $Profile) { Write-Output ('SKIP (profile=' + $prof + ' != ' + $Profile + ') : hooks/' + $n); continue }
     Check-File ('vibe/hooks/' + $n) (Join-Path $VibeHome ('hooks\' + $n)) (Get-MfInt -Rec $rec -Key 'ph_post') (Get-MfInt -Rec $rec -Key 'moj')
   }
 }

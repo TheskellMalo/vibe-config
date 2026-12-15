@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 10,
+  "serverVersion": "3.2.3",
+  "theme": "auto",
+  "disableWelcomeBannerAnimation": false,
+  "disableSelectionAnimation": false,
+  "autocopyToClipboard": true,
+  "enableMouseCapture": true,
+  "enableFileAutocomplete": true,
+  "fileWatcherForAutocomplete": true,
+  "cursorBlink": true,
+  "showDangerousDirectoryWarning": true,
+  "activeModel": "Mistral Large 4[high]",
+  "activeModelDisplayName": "Mistral Large 4",
+  "imagesSupported": true,
+  "defaultAgent": "default",
+  "agents": [
+    {
+      "name": "default",
+      "displayName": "Default",
+      "description": "Vibe's own instructions, model and tools",
+      "agentType": "agent"
+    },
+    {
+      "name": "explore",
+      "displayName": "Explore",
+      "description": "Read-only subagent for codebase exploration",
+      "agentType": "subagent"
+    }
+  ],
+  "defaultApprovalPolicy": "accept-edits",
+  "approvalPolicies": [
+    {
+      "name": "ask",
+      "displayName": "Ask",
+      "description": "Requires approval for tool executions",
+      "safety": "neutral"
+    },
+    {
+      "name": "accept-edits",
+      "displayName": "Accept Edits",
+      "description": "Auto-approves file edits only",
+      "safety": "destructive"
+    },
+    {
+      "name": "smart-approve",
+      "displayName": "Smart Approve",
+      "description": "Classifies each tool call and auto-runs the safe ones, prompting only for risky ones",
+      "safety": "smart"
+    },
+    {
+      "name": "auto-approve",
+      "displayName": "Auto Approve",
+      "description": "Auto-approves all tool executions",
+      "safety": "yolo"
+    }
+  ],
+  "skills": [
+    {
+      "name": "vibe:create-plugin",
+      "description": "Create a Vibe plugin package — the Agent Plugins 1.0 format with optional Vibe extensions for skills, MCP servers, hooks, knowledge, agents, libraries, and connectors. Use when the user wants to create, scaffold, or author a plugin for Mistral Vibe.",
+      "origin": "vibe"
+    },
+    {
+      "name": "vibe:import",
+      "description": "Import the user's setup from other coding CLIs (Claude Code, Codex, OpenCode) into Vibe — instructions, skills, subagents, commands, hooks, MCP servers, permissions, and plugins. Load when the user wants to switch to Vibe, import or reuse another CLI's configuration, or asks whether a file from another CLI works in Vibe.",
+      "origin": "vibe"
+    },
+    {
+      "name": "vibe:skill-creator",
+      "description": "Load this skill before creating, updating, or deleting a Vibe skill, or whenever you plan to add or modify SKILL.md files under a skills directory. It explains Vibe's SKILL.md frontmatter, discovery order, support files, and the permission flow.",
+      "origin": "vibe"
+    },
+    {
+      "name": "vibe:worktree",
+      "description": "Create, reuse, and clean up git worktrees under $VIBE_HOME/worktrees. Use when the user wants to work in an isolated git worktree, create a worktree for a task, or list/remove existing worktrees.",
+      "origin": "vibe"
+    },
+    {
+      "name": "algorithmic-art",
+      "description": "Creating algorithmic art using p5.js with seeded randomness and interactive parameter exploration. Use this when users request creating art using code, generative art, algorithmic art, flow fields, or particle systems. Create original algorithmic art rather than copying existing artists' work to avoid copyright violations.",
+      "origin": "user"
+    },
+    {
+      "name": "benepass-reimbursement",
+      "description": "Submit an expense reimbursement through Benepass (app.getbenepass.com) when the employer uses Benepass as benefits platform. Guides the flow in the user's own browser: the assistant prepares and verifies each screen and fetches the email verification code from Gmail; the user types, uploads the receipt, and clicks Submit.",
+      "origin": "user"
+    },
+    {
+      "name": "brand-guidelines",
+      "description": "Applies Anthropic's official brand colors and typography to any generated document or file that may benefit from having Anthropic's look-and-feel. Use it when brand colors or style guidelines, visual formatting, or company design standards apply.",
+      "origin": "user"
+    },
+    {
+      "name": "call-to-book",
+      "description": "Load when the user wants to book an appointment, reservation, or service slot. Prepares it via the business's online portal or an email draft; if phone is the only path, produces a ready-to-read call script (with AI-identity disclosure) the user places themselves — the agent never dials. Checks the calendar first, requires explicit consent before any action, records the confirmed booking.",
+      "origin": "user"
+    },
+    {
+      "name": "cancel-unsubscribe",
+      "description": "Cancel a subscription or unsubscribe from a service — from a name, a pasted bank/card charge, a URL, a photo/screenshot, or a full statement audit. Finds the fastest path and prepares it for the user to confirm in their own browser; phone cancellations are a prepared script (with AI disclosure) the user calls themselves. Tier 3: nothing is cancelled without an explicit plan + yes.",
+      "origin": "user"
+    },
+    {
+      "name": "candidature-automation",
+      "description": "Charger ce skill pour toute campagne d'emails de candidature automatisée d'Arnaud, quel que soit le métier (actuellement TSSR / contrat de professionnalisation IT) : constitution de la liste d'entreprises (annuaire en ligne, site web, liste fournie), modèles d'emails validés, envoi par lots via Gmail, suivi Google Sheets, rapport de campagne et point de mise à jour. Ne pas modifier les modèles d'emails sans validation explicite d'Arnaud.",
+      "origin": "user"
+    },
+    {
+      "name": "canvas-design",
+      "description": "Create beautiful visual art in .png and .pdf documents using design philosophy. You should use this skill when the user asks to create a poster, piece of art, design, or other static piece. Create original visual designs, never copying existing artists' work to avoid copyright violations.",
+      "origin": "user"
+    },
+    {
+      "name": "docker-agent-config",
+      "description": "Use when creating or editing an agent.yaml/.yml/.hcl for Docker Agent (cagent): agents, models/providers, built-in or MCP toolsets, multi-agent teams (sub_agents), named commands. Covers agent properties (model, instruction, toolsets, sub_agents, fallback). Triggers: \"build an AI agent with Docker\", \"coding agent config\", \"add a tool to my agent\", \"team of agents\".",
+      "origin": "user"
+    },
+    {
+      "name": "docker-agent-deploy",
+      "description": "Use when exposing a Docker Agent as a server (`docker agent serve mcp/api/a2a/acp/chat` — listen addresses and auth flags), distributing it via an OCI registry (`docker agent share push/pull`), or measuring quality with `docker agent eval` (session JSON, scoring, `--baseline` gate) — e.g. \"turn my agent into an MCP server\", \"publish my agent to Docker Hub\", \"test my agent in CI\".",
+      "origin": "user"
+    },
+    {
+      "name": "docker-agent-run",
+      "description": "Use when running a Docker Agent with `docker agent run` — e.g. \"run my agent\", \"make my agent auto-approve tool calls\", \"run this agent safely\", \"why can't my agent see my API key\". Covers `--safety` (strict/balanced/restricted/autonomous), `--yolo`, `--sandbox` + network allowlist, `--worktree`, `docker agent alias`, `docker agent doctor`.",
+      "origin": "user"
+    },
+    {
+      "name": "docker-build-strategies",
+      "description": "Use this skill when writing, reviewing, or optimizing Dockerfiles, even if the user just says their image is too large, their build is slow, or they need to harden a container for production. Covers multi-stage builds, layer caching, .dockerignore, non-root users, and image size optimization.",
+      "origin": "user"
+    },
+    {
+      "name": "docker-compose-patterns",
+      "description": "Use this skill when creating, modifying, or debugging Docker Compose configurations, even if the user just says they need to wire services together, add a database to their stack, or set up a local development environment with multiple containers. Covers service definitions, health checks, dependency ordering, volumes, networks, environment variables, and development overrides.",
+      "origin": "user"
+    },
+    {
+      "name": "docker-destructive-guardrails",
+      "description": "Use before running or recommending any Docker command that deletes/wipes/resets irreversibly — \"clean up\", \"nuke it\", \"tear down\". Covers generic CLI destructive commands (`rm`/`rm -f`, prunes, `kill`, `rmi`, `buildx rm`, `context rm`, standalone `volume rm`) and indexes Compose/sandbox ones. Core rule: state what will be lost and get explicit confirmation first, except narrow Tier 1 container cleanup.",
+      "origin": "user"
+    },
+    {
+      "name": "docker-project-foundations",
+      "description": "Use this skill when setting up, initializing, or Dockerizing a project, even if the user doesn't explicitly mention Docker but describes a need for containerized local development, adding a database or cache dependency, or running services without host-level installs. Covers Dockerfile, compose.yaml, and .dockerignore creation with Docker best practices.",
+      "origin": "user"
+    },
+    {
+      "name": "docker-sandboxes-env",
+      "description": "Use when authoring or running a declarative `sbxenv.yaml` for Docker Sandboxes (`sbx env create/run/plan/exec/rm`) — \"check in a sandbox config\", \"reproducible onboarding\". Covers the schema (agent, kits, workspace, args, secrets, registries, bindings, mcp, ports, sandboxOptions), host `lifecycle:` + approval plan, `-f`-style merge + user base layer, `writableEnvFiles`.",
+      "origin": "user"
+    },
+    {
+      "name": "docker-sandboxes-kits",
+      "description": "Use when authoring, validating, packaging, signing, or composing a kit `spec.yaml` (`sbx kit ...`) — \"add a tool to a sandbox agent\", \"publish a kit\", \"give a mixin credentials/network access\". Covers kit-spec v2 (`kind: sandbox`/`mixin`, `sandbox:`, `permissions.network`, `credentials`, `setup`, `volumes`, `args`, `extends`, `mixins`), composition via `--kit`/`sbx kit add`, and distribution.",
+      "origin": "user"
+    },
+    {
+      "name": "docker-sandboxes-lifecycle",
+      "description": "Use when creating, running, reattaching, listing, stopping, or removing Docker Sandboxes (standalone `sbx` CLI, isolated microVMs) — \"run claude in a sandbox\", \"isolate an agent from my repo\", \"clean up old sandboxes\". Covers `sbx run`/`create` (built-in agents), bind mount vs `--clone`, extra `:ro` workspaces, `--name` reattach, `sbx ls`/`stop`/`rm`/`prune`, `sbx exec`, `sbx cp`, `sbx ports`.",
+      "origin": "user"
+    },
+    {
+      "name": "docker-sandboxes-network-credentials",
+      "description": "Configure Docker Sandboxes (`sbx`) network egress or credentials: `sbx policy init/allow/deny/ls/inspect/log/check/rm network` (global/`--sandbox`, deny wins) and `sbx secret set/set-custom/ls/rm/import` (secrets, dynamic `--ref`/`--command`, registry pulls host-only by default). Triggers: \"let the agent call an internal API\", \"block network access\", \"give the agent a token\", \"private registry image\".",
+      "origin": "user"
+    },
+    {
+      "name": "docx",
+      "description": "Use for Word tasks: create, read, edit, or convert .docx/.dotx — tracked changes, comments, find-and-replace, images, templates, or any Word deliverable (download, email, print). Vibe has no Docs connector: produce the file with this skill. Triggers: 'Word doc', '.docx', '.dotx', 'tracked changes', 'Word deliverable'. Not for PDFs, spreadsheets, or Google Docs.",
+      "origin": "user"
+    },
+    {
+      "name": "event-planning",
+      "description": "Help plan an event — from a birthday dinner to a wedding. Scales to the size of the occasion. Handles venue research, guest lists, timelines, vendors, and budgets.",
+      "origin": "user"
+    },
+    {
+      "name": "file-expenses",
+      "description": "Help submit an expense or reimbursement on any platform (Benepass, Brex, Concur, Expensify, Ramp, and others). Detects the right platform, finds receipts in Gmail, silently checks for duplicates, and walks the user through the form in their own browser — the assistant prepares and verifies, the user fills in, attaches the receipt, and submits.",
+      "origin": "user"
+    },
+    {
+      "name": "file-form",
+      "description": "Handle small bureaucratic tasks — jury duty, parking tickets, passport renewals, DMV forms, permits, insurance claims. Researches the current process (portal, form number, phone, deadline, fees), prepares every field, and walks the user through the official portal in their own browser — or prepares a phone script/letter when online isn't possible. The user always logs in, pays, and submits.",
+      "origin": "user"
+    },
+    {
+      "name": "financial-calculator",
+      "description": "Run financial calculations and scenario comparisons — tax estimates, loan comparisons, retirement projections, rent vs. buy, investment scenarios, and more. Pure math, no accounts or logins needed.",
+      "origin": "user"
+    },
+    {
+      "name": "financial-statements",
+      "description": "Generate financial statements (income statement, balance sheet, cash flow) with period-over-period comparison and variance analysis. Use when preparing a monthly or quarterly P&L, closing the books and need to flag material variances, comparing actuals to budget, building a financial summary for leadership review, or looking up GAAP presentation requirements and period-end adjustments.",
+      "origin": "user"
+    },
+    {
+      "name": "frontend-design",
+      "description": "Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults.",
+      "origin": "user"
+    },
+    {
+      "name": "grocery-shopping",
+      "description": "Help order groceries for delivery. Concierge-style flow — store/app selection, occasion-based list building, budget tracking, and cart assembly in the user's own browser: the assistant builds the list, checks the calendar for a good delivery window, and reads the cart while the user adds items, applies coupons, and pays.",
+      "origin": "user"
+    },
+    {
+      "name": "hire-help",
+      "description": "Help find and book a service provider for a task — cleaning, handyman, moving, assembly, yard work, painting, errands, pet care. Searches TaskRabbit, Handy, Thumbtack, Care.com and local options via web search, compares 2–3 providers with ratings and prices, prepares the booking text, and the user logs in, confirms, and pays in their own browser.",
+      "origin": "user"
+    },
+    {
+      "name": "internal-comms",
+      "description": "A set of resources to help me write all kinds of internal communications, using the formats that my company likes to use. Use this skill whenever asked to write some sort of internal communications (status reports, leadership updates, 3P updates, company newsletters, FAQs, incident reports, project updates, etc.).",
+      "origin": "user"
+    },
+    {
+      "name": "journal-entry",
+      "description": "Prepare journal entries with proper debits, credits, and supporting detail. Use when booking month-end accruals (AP, payroll, prepaid), recording depreciation or amortization, posting revenue recognition or deferred revenue adjustments, or documenting an entry for audit review.",
+      "origin": "user"
+    },
+    {
+      "name": "learn",
+      "description": "Load when the user wants to understand, not get a task done: teach, explain, ELI5, walk me through, quiz/flashcards, \"what is X\", \"I'm rusty on\", prerequisites, conceptual how/why. Don't load for tasks (coding, writing, lookup), troubleshooting, resource recommendations, or opinion prompts.\n",
+      "origin": "user"
+    },
+    {
+      "name": "mcp-builder",
+      "description": "Guide for creating high-quality MCP (Model Context Protocol) servers that enable LLMs to interact with external services through well-designed tools. Use when building MCP servers to integrate external APIs or services, whether in Python (FastMCP) or Node/TypeScript (MCP SDK).",
+      "origin": "user"
+    },
+    {
+      "name": "meal-delivery",
+      "description": "Help order food timed to arrive at a specific time. Works backward from the target arrival (checked against the calendar event if referenced), suggests 2–3 restaurants that can actually make it with ETA and price range, builds the order, and the user places and pays in their own browser; the assistant then reads the tracker page and alerts on ETA changes.",
+      "origin": "user"
+    },
+    {
+      "name": "notion-conventions",
+      "description": "Load this skill whenever the user works on Notion pages or notes (creating, nesting pages, writing notes from documents). Enforces five mandatory style rules: nested sub-pages must be placed with a red background (red_bg) in the page body only, sources or documents added at the end of a page must be placed inside a green-background block (green_bg), command lists must use the two-line layout (commande / — explication ▸ arguments) instead of wide tables, headings must never be numbered, and pages must be created full-width with tables spanning the page width (fit-page-width + explicit colgroup). All rules apply systematically without being asked.",
+      "origin": "user"
+    },
+    {
+      "name": "paint",
+      "description": "Paint an original image in a watercolor style by writing code, not by calling an image model. Use when the user asks you to draw, paint, sketch, or make a picture of something and there is no image-generation tool available, or when they ask for a painting, watercolor, or illustration you can iterate on. Do not use for charts, diagrams, UI mockups, or requests to edit an existing photograph.",
+      "origin": "user"
+    },
+    {
+      "name": "pdf",
+      "description": "Use for anything with PDFs: read/extract text/tables, merge, split, rotate, watermark, create, fill forms, encrypt/decrypt, extract images, OCR scanned PDFs. Trigger on any mention of a .pdf file or a request to produce one.",
+      "origin": "user"
+    },
+    {
+      "name": "pdf-annotate",
+      "description": "Use when the user wants to collaboratively annotate a PDF — highlight, underline, strikethrough, notes, freetext, shapes, stamps or images — e.g. \"/pdf-annotate [path-or-url]\". Proposes batches of 3-5 annotations approved via ask_user_question, applies them with ../pdf-viewer/scripts/pdf_tools.py annotate, verifies each batch by rendering pages to PNG read with read_file.",
+      "origin": "user"
+    },
+    {
+      "name": "pdf-fill-form",
+      "description": "Use when the user wants to fill a fillable PDF form — e.g. \"/pdf-fill-form [path-or-url]\". Detects fields with ../pdf-viewer/scripts/pdf_tools.py fields, maps cryptic field names (Text1, Field_7) to printed labels via rendered pages read with read_file, collects values via ask_user_question, fills with pdf_tools.py fill --set name=value, verifies by rendering; hands signature fields to pdf-sign.",
+      "origin": "user"
+    },
+    {
+      "name": "pdf-open",
+      "description": "Use when the user wants to open a PDF so they can actually see it — e.g. \"/pdf-open [path-or-url]\". Opens the PDF visually in the user's own browser (browser.open) and reads its text (read_file / pdf_tools.py text), then offers next steps: annotate (pdf-annotate), fill a form (pdf-fill-form), sign (pdf-sign). Not for pure summarization — use read_file directly on the PDF.",
+      "origin": "user"
+    },
+    {
+      "name": "pdf-sign",
+      "description": "Use when the user wants to place a signature or initials image on a PDF — e.g. \"/pdf-sign [path] [signature-image-path]\". Locates the signature field with ../pdf-viewer/scripts/pdf_tools.py fields, stamps the image with pdf_tools.py sign, verifies by rendering. Image stamp only — NOT a certified or cryptographic e-signature; legal e-signing happens in the user's own browser.",
+      "origin": "user"
+    },
+    {
+      "name": "pdf-viewer",
+      "description": "Use when the user wants to open, view, annotate, fill, or sign an existing PDF (local file, arXiv paper, or direct PDF URL) and review the result visually: browser.open in the user's own browser plus local edits via scripts/pdf_tools.py (text, fields, render, fill, annotate, sign). Not for pure summarization — use read_file. Slash shortcuts: /pdf-open, /pdf-annotate, /pdf-fill-form, /pdf-sign.",
+      "origin": "user"
+    },
+    {
+      "name": "pptx",
+      "description": "Use this skill for any .pptx or .potx file — input, output or both: create, read, edit, merge, split or template decks incl. notes. Trigger on any PowerPoint request or a .pptx/.potx filename; Vibe has no slides feature, so this skill makes the .pptx file.",
+      "origin": "user"
+    },
+    {
+      "name": "prescription-refill",
+      "description": "Load when the user wants to refill a prescription. Prepares the refill via the pharmacy's online portal or an email draft to the pharmacy/prescriber; when phone is the only path, a ready-to-read call script the user places themselves — the agent never calls. Accepts a medication name, Rx number, or bottle photo (read_file). Health data stays in the conversation, never in files or the scratchpad.",
+      "origin": "user"
+    },
+    {
+      "name": "reconciliation",
+      "description": "Reconcile accounts by comparing GL balances to subledgers, bank statements, or third-party data. Use when performing bank reconciliations, GL-to-subledger recs, intercompany reconciliations, or identifying and categorizing reconciling items.",
+      "origin": "user"
+    },
+    {
+      "name": "return-refund",
+      "description": "Load when the user wants to return an item or get a refund. Identifies the item (order emails via connector_gmail or a photo/screenshot via read_file), researches the policy, and prepares the best path — online portal (browser.open, the user clicks), email draft, in-store, or a call script the user places. Never pays, never enters card details, never accepts an offer, never calls autonomously.",
+      "origin": "user"
+    },
+    {
+      "name": "skill-evals",
+      "description": "Run, grade, benchmark and iterate on Vibe skills' evals: write test cases under evals/, run them in parallel Vibe sessions (with/without the skill), grade assertions, aggregate benchmark.json, review results in a static HTML viewer, and optimize a skill's description from trigger evals. Use with vibe:skill-creator to test, benchmark or improve an existing skill's performance or triggering.",
+      "origin": "user"
+    },
+    {
+      "name": "slack-gif-creator",
+      "description": "Knowledge and utilities for creating animated GIFs optimized for Slack. Provides constraints, validation tools, and animation concepts. Use when users request animated GIFs for Slack like \"make me a GIF of X doing Y for Slack.\"",
+      "origin": "user"
+    },
+    {
+      "name": "sox-testing",
+      "description": "Generate SOX sample selections, testing workpapers, and control assessments. Use when planning quarterly or annual SOX 404 testing, pulling a sample for a control (revenue, P2P, ITGC, close), building a testing workpaper template, or evaluating and classifying a control deficiency.",
+      "origin": "user"
+    },
+    {
+      "name": "theme-factory",
+      "description": "Toolkit for styling documents with a theme. These documents can be slides, docs, reportings, HTML landing pages, etc. There are 10 pre-set themes with colors/fonts that you can apply to any document that has been created, or can generate a new theme on-the-fly.",
+      "origin": "user"
+    },
+    {
+      "name": "variance-analysis",
+      "description": "Decompose financial variances into drivers with narrative explanations and waterfall analysis. Use when analyzing budget vs. actual, period-over-period changes, revenue or expense variances, or preparing variance commentary for leadership.",
+      "origin": "user"
+    },
+    {
+      "name": "web-html-builder",
+      "description": "Suite of tools for creating elaborate, multi-component self-contained HTML web apps using modern frontend web technologies (React, Tailwind CSS, shadcn/ui), bundled into a single HTML file written into the workspace and opened with the browser plugin. Use for complex web apps requiring state management, routing, or shadcn/ui components - not for simple single-file HTML/JSX.",
+      "origin": "user"
+    },
+    {
+      "name": "xlsx",
+      "description": "Use when a spreadsheet file (.xlsx/.xlsm/.xltx/.csv/.tsv) is the primary input or output: open, read, edit, fix, create, convert, clean messy tabular data, add formulas/formatting/charts. Trigger when the user names a spreadsheet by path or casually (\"the xlsx in my downloads\"). Deliverable must be a spreadsheet — not a Word doc, HTML report, script, DB pipeline, or Sheets API.",
+      "origin": "user"
+    }
+  ],
+  "contextWindow": 400000,
+  "narratorEnabled": false,
+  "enableUpdateChecks": true,
+  "enableSystemTrustStore": true,
+  "sharedAppServer": false,
+  "sharedAppServerEnforced": false,
+  "cachedAt": 1797257760
+}

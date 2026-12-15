@@ -2,12 +2,36 @@
 # import-vibe-config.sh — Importe la config portable du depot vibe-config dans ~/.vibe (Linux/macOS).
 # Pendant de scripts/import-vibe-config.ps1 (Windows) : memes fichiers, placeholders remplaces par $HOME.
 # Fichiers geres pilotes par manifest.toml (source unique de verite, aucun fallback embarque).
-# Usage : ./scripts/import-vibe-config.sh [CloneDir] [VibeHome]
+# Usage : ./scripts/import-vibe-config.sh [--profile all|desktop|cli] [CloneDir] [VibeHome]
+#   --profile : surface cible (defaut : $VIBE_PROFILE, sinon ~/.vibe/.vibe-profile, sinon "desktop").
+#   "web" est refuse : profil serveur (synchro compte), jamais importe en local.
+#   Le choix retenu est persiste dans $VIBE_HOME/.vibe-profile.
 set -euo pipefail
 
-CLONE_DIR="${1:-$HOME/vibe-config}"
-VIBE_HOME="${2:-$HOME/.vibe}"
+PROFILE=""
+POSITIONAL=()
+prev=""
+for a in "$@"; do
+  if [ "$prev" = "--profile" ]; then PROFILE="$a"; prev=""; continue; fi
+  case "$a" in
+    --profile=*) PROFILE="${a#--profile=}" ;;
+    --profile) prev="$a" ;;
+    *) POSITIONAL+=("$a") ;;
+  esac
+  prev="$a"
+done
+VIBE_HOME="${POSITIONAL[1]:-$HOME/.vibe}"
+if [ -z "$PROFILE" ] && [ -n "${VIBE_PROFILE:-}" ]; then PROFILE="$VIBE_PROFILE"; fi
+if [ -z "$PROFILE" ] && [ -f "$VIBE_HOME/.vibe-profile" ]; then PROFILE="$(tr -d '[:space:]' < "$VIBE_HOME/.vibe-profile")"; fi
+if [ -z "$PROFILE" ]; then PROFILE="desktop"; fi
+case "$PROFILE" in
+  all|desktop|cli) ;;
+  web) echo "ERREUR : --profile web : profil serveur (synchro compte cote Mistral), jamais importe en local." >&2; exit 1 ;;
+  *) echo "ERREUR : profil inconnu : $PROFILE (attendu : all|desktop|cli)" >&2; exit 1 ;;
+esac
+CLONE_DIR="${POSITIONAL[0]:-$HOME/vibe-config}"
 HOME_PATH="$HOME"
+echo "Profil de surface retenu : $PROFILE"
 
 # Preconditions : depot complet
 [ -d "$CLONE_DIR" ] || { echo "ERREUR : depot introuvable : $CLONE_DIR" >&2; exit 1; }
@@ -103,12 +127,18 @@ copy_templated() {
   untpl < "$src" > "$dest"
 }
 
-# Fichiers top-level : variante Linux du depot -> nom deploye, pilote par manifest.toml
+# Fichiers top-level : variante Linux du depot -> nom deploye, pilote par manifest.toml.
+# Filtre par profil de surface : une entree profile = "all" ou = $PROFILE est importee.
 i=1; n="$(mf_rows file)"
 while [ "$i" -le "$n" ]; do
   rel="$(mf_get file "$i" linux)"
   dest="$(mf_get file "$i" dest)"
   tplf="$(mf_get file "$i" tpl)"
+  prof="$(mf_get file "$i" profile)"; [ -z "$prof" ] && prof="all"
+  if [ "$prof" != "all" ] && [ "$prof" != "$PROFILE" ]; then
+    echo "SKIP (profile=$prof != $PROFILE) : $rel -> $dest"
+    i=$((i + 1)); continue
+  fi
   if [ ! -f "$CLONE_DIR/$rel" ]; then echo "ERREUR : fichier source absent : $CLONE_DIR/$rel (variante Linux du manifest.toml)" >&2; exit 1; fi
   if [ "$tplf" = "0" ]; then
     mkdir -p "$(dirname "$VIBE_HOME/$dest")"
@@ -129,10 +159,15 @@ done
 # Rendre les scripts hooks executables (le depot GitHub ne conserve pas le bit exec via l'API)
 chmod +x "$VIBE_HOME"/hooks/*.sh 2>/dev/null || true
 
-# Repertoires copies en binaire (recursif), pilotes par manifest.toml
+# Repertoires copies en binaire (recursif), pilotes par manifest.toml, filtres par profil
 i=1; n="$(mf_rows dir)"
 while [ "$i" -le "$n" ]; do
   rel="$(mf_get dir "$i" path)"
+  prof="$(mf_get dir "$i" profile)"; [ -z "$prof" ] && prof="all"
+  if [ "$prof" != "all" ] && [ "$prof" != "$PROFILE" ]; then
+    echo "SKIP (profile=$prof != $PROFILE) : $rel"
+    i=$((i + 1)); continue
+  fi
   src="$CLONE_DIR/$rel"; dst="$VIBE_HOME/$rel"
   if [ ! -d "$src" ]; then echo "ATTENTION : repertoire absent du depot, ignore : $src"; i=$((i + 1)); continue; fi
   if [ -z "$(ls -A "$src" 2>/dev/null)" ]; then echo "ATTENTION : repertoire vide, ignore : $src"; i=$((i + 1)); continue; fi
@@ -141,4 +176,8 @@ while [ "$i" -le "$n" ]; do
   i=$((i + 1))
 done
 
-echo "Import termine dans $VIBE_HOME (backups: *.pre-import.bak). Lance Vibe ou /reload."
+# Persiste le profil de surface pour les imports suivants
+mkdir -p "$VIBE_HOME"
+printf '%s\n' "$PROFILE" > "$VIBE_HOME/.vibe-profile"
+
+echo "Import termine dans $VIBE_HOME (profil: $PROFILE, backups: *.pre-import.bak). Lance Vibe ou /reload."
