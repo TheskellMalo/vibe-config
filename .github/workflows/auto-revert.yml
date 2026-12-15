@@ -1,0 +1,37 @@
+name: auto-revert
+
+# Garde-fou main (plan gratuit : pas de branch protection possible, HTTP 403) :
+# si la CI echoue sur un push direct sur main, revert automatique du commit HEAD
+# pour que la synchro Vibe Work / web ne lise jamais un etat casser durablement.
+# Garde-fou anti-boucle : on ne revert pas un commit qui est deja un revert auto.
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  revert:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Revert du commit fautif (sauf si deja un revert auto)
+        run: |
+          if git log -1 --pretty=%s | grep -q '^Revert "'; then
+            echo "::warning::HEAD est deja un revert auto, pas de boucle."
+            exit 0
+          fi
+          git config user.name "vibe-auto-revert"
+          git config user.email "vibe-auto-revert@users.noreply.github.com"
+          git revert --no-edit HEAD
+          git push origin main
+          echo "::notice::commit HEAD reverté automatiquement (CI en echec sur main)"
