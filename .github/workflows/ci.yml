@@ -164,7 +164,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      FAKEHOME: ${{ runner.temp }}/fakehome
+      FAKEHOME: /tmp/vibe-cli-fakehome
     steps:
       - uses: actions/checkout@v5
 
