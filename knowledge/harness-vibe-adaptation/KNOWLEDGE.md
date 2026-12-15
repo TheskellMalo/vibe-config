@@ -166,3 +166,10 @@ Limites : le hook `pre_agent` ne tourne qu'aux nouveaux tours (pas de ré-inject
 - La table des sources par harness et le glossaire sont datés (2026-12) : les vérifier à chaque utilisation, les formats évoluent vite.
 - Le registre n'est fiable que s'il est tenu à jour : sa précision dépend de la discipline de mise à jour à chaque conversion, y compris rétroactivement.
 - Les métriques n'auront de valeur comparative qu'après plusieurs conversions réalisées.
+
+## Apprentissages harness Vibe observés en conditions réelles (2026-12-15, job CI `vibe-cli`)
+
+- **En mode headless `vibe -p`, les hooks `pre_agent` ne tournent PAS** (vérifié avec Vibe CLI 3.0.2 : aucun `.state` créé, aucun appel au modèle modifié, 0 mention « hook » dans `vibe.log`). Conséquence : pour tester un hook dans le vrai CLI en CI, soit lancer une session interactive (TUI via pty — fragile en CI), soit appeler le hook directement avec un payload JSON `pre_agent` sur stdin (approche retenue dans le job `vibe-cli`).
+- Le Vibe CLI streame par défaut : un provider mock doit répondre en **SSE** (`chat.completion.chunk` + `data: [DONE]`), sinon « produced no chunks » et retries infinis.
+- Ne jamais changer `HOME` pour lancer `vibe` quand le CLI vient d'un `pip install --user` : `HOME` déplacerait le user site-packages → `ModuleNotFoundError`. Utiliser uniquement `VIBE_HOME` pour pointer la config.
+- `hooks.toml` n'est rechargé qu'à la **prochaine session** (pas à chaud) ; `additional_context` d'un hook `pre_agent` persiste dans la conversation tant que la session dure.
