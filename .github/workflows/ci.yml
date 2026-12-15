@@ -72,8 +72,21 @@ jobs:
       - name: verify-import.sh pre . (variante -linux)
         run: bash scripts/verify-import.sh pre .
 
-      - name: ShellCheck (scripts/*.sh, severite warning et plus)
-        run: shellcheck -S warning scripts/*.sh
+      - name: ShellCheck (scripts/*.sh + hooks/*.sh, severite warning et plus)
+        run: shellcheck -S warning scripts/*.sh hooks/*.sh
+
+      - name: py_compile hooks/tools + LF obligatoire des .sh
+        run: |
+          python3 -m py_compile hooks/tools/*.py
+          rc=0
+          for f in scripts/*.sh hooks/*.sh; do
+            if LC_ALL=C grep -q "$(printf '\r')" "$f"; then
+              echo "::error file=$f::CRLF detecte dans un .sh (gitattributes exige eol=lf)"
+              rc=1
+            fi
+          done
+          [ "$rc" -eq 0 ] && echo 'py_compile hooks/tools OK ; tous les .sh en LF'
+          exit $rc
 
       - name: Scan BOM global (extensions texte) + mojibake scripts/
         run: |
@@ -92,7 +105,7 @@ jobs:
               if b.startswith((b'\xef\xbb\xbf', b'\xff\xfe', b'\xfe\xff')):
                   bad.append((f, 'BOM en tete (tomllib le rejette)'))
                   continue
-              if f.parts[0] == 'scripts':
+              if f.parts[0] in ('scripts', 'hooks'):
                   try:
                       b.decode('utf-8')
                   except UnicodeDecodeError:
@@ -106,7 +119,7 @@ jobs:
               print('::error file=%s::%s' % (f.as_posix(), why))
           if bad:
               sys.exit('%d fichier(s) en echec' % len(bad))
-          print('BOM : aucun (extensions texte). Mojibake scripts/ : aucun.')
+          print('BOM : aucun (extensions texte). Mojibake scripts/ + hooks/ : aucun.')
           EOF
 
       - name: PSScriptAnalyzer (bloquant Severity=Error) + syntaxe PS 5.1

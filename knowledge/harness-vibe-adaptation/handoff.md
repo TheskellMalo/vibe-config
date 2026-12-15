@@ -1,6 +1,6 @@
 # Handoff : mission d'adaptation harness → Vibe
 
-Document de passation de contrôle : tout agent qui reçoit ce handoff peut prendre le relais sans relire la conversation d'origine. Dernière mise à jour : **2026-12-15** (création du hook `SkillActivation`, équivalence Vibe des hooks d'activation de skills — zone d'ombre du mapping hooks levée dans `KNOWLEDGE.md`).
+Document de passation de contrôle : tout agent qui reçoit ce handoff peut prendre le relais sans relire la conversation d'origine. Dernière mise à jour : **2026-12-15** (hook `SkillActivation` + correction post-purge : variante Linux régénérée, 4 scripts restaurés depuis `3b242d3`, CI étendue à `hooks/` et réactivée — voir registre ligne 2026-12-15 #2).
 
 > **Emplacement** : `~/.vibe/knowledge/harness-vibe-adaptation/` contient `KNOWLEDGE.md` (méthode), `registre-conversions.md` et ce `handoff.md`. Sujet frère : `~/.vibe/knowledge/preferences/`. Ancien miroir `code-attachments/` supprimé le 2026-12-14.
 
