@@ -9,13 +9,13 @@ description: >
   and then, if it applies, append 2-3 short follow-up questions, each
   tied to something specific in what you just produced, that help the
   user check key facts, probe the reasoning or assumptions, and notice
-  missing context. Do this at most once per conversation. Skip it when
-  the user asked a trivial how-to or simple lookup, wants a purely
-  educational explanation, asked you only to format, convert, or
-  assemble a file from content they provided, is writing code they will
-  run, is doing creative writing or casual chat, or already asked you
-  to double-check, cite, or review — the skill file explains these
-  boundaries and the exact output format. - converti pour Vibe depuis anthropics/skills @ c82f95bc (Apache-2.0).
+  missing context. Do this at most once per conversation. Skip it for
+  a trivial how-to or simple lookup, a purely educational explanation,
+  formatting, converting, or assembling content the user provided,
+  code they will run, creative writing or casual chat, or when they
+  already asked you to double-check, cite, or review — the skill file
+  explains these boundaries and the exact output format. - converti pour
+  Vibe depuis anthropics/skills @ c82f95bc (Apache-2.0).
 license: Complete terms in LICENSE.txt
 ---
 
