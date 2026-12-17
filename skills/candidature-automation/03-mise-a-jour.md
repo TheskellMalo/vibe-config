@@ -24,7 +24,7 @@ Déclencheur : Arnaud demande « un point sur les candidatures » ou une mise à
 - Libellé Gmail des refus : **défini dans `metiers/<métier>/PROFIL.md`**. Rechercher par `label:<nom>` ; si 0 résultat, réessayer avec l'ID et `in:anywhere`.
 - Filtrer les messages d'Arnaud (ses propres envois sont dans les mêmes threads) ; ne garder que les réponses des entreprises.
 - Mapper l'expéditeur → entreprise via la colonne Contact. Certains refus concernent d'anciennes candidatures hors campagne : vérifier si l'État de la ligne doit être requalifié (ex. « Pas de réponse » → « Réponse négative »).
-- **Réponses qui révèlent la nature de la structure** (règle du 04/12/2026) : l'email présent la structure comme une **association**, une structure **sans service en interne** ou un **auto-entrepreneur** → ce n'est pas un refus : requalifier la ligne à l'État **`Pas de service`** (convention ci-dessous, section 4).
+- **Réponses qui révèlent la nature de la structure** (règle du 04/12/2026) : l'email présente la structure comme une **association**, une structure **sans service en interne** ou un **auto-entrepreneur** → ce n'est pas un refus : requalifier la ligne à l'État **`Pas de service`** (convention ci-dessous, section 4).
 
 ## 3️⃣ Chercher les nouveaux emails
 

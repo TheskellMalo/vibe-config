@@ -182,3 +182,15 @@ Probable email des Dauphins de la BD : combaud@yahoo.fr (l'underscore « _combau
 ⚠️ **Formulaire/portail uniquement (2e vague)** : Ville de Caen (caen.fr formulaire cand. spontanée), Mairie d'Aix-les-Bains (cand. spontanée en ligne), Mairie de Saint-Alban-Leysse, Mairie du Bourget-du-Lac, Ville de Chambéry (Simpl'ici), Département du Calvados (offres-emploi.calvados.fr), Conseil départemental de la Savoie (savoie.fr), CHAM Albertville-Moûtiers (candidater en ligne), Centre Henri-Becquerel (becquerel.mstaff.co), CH Robert Bisson Lisieux (courrier Direction des personnels), CH Aunay-Bayeux (offres ch-ab.fr), Polyclinique du Parc (portail Elsan), ENSICAEN (ensicaen.nous-recrutons.fr), La Manu Caen (page recrutement), Clinique Herbert Aix (courrier postal), Médipôle de Savoie (formulaire).
 
 📊 Listing mis à jour : 85 lignes au total (12 emails de recrutement, 21 génériques, 2 nominatifs, 17 formulaires, 30 portails, 2 sans email).
+
+## ➕ Constaté le 16/12/2026 (retours relances du 09/12, fusion 16-12-2026)
+
+**Bounce** : contact@toonkit-studio.com — boîte destinataire pleine (user over quota), 3e échec après 06/11 et 19/11 — l'adresse existe, réessayer ou téléphone.
+
+**Renommée** : Shift AI devient **Newlift** — réponse de Laura Decroix, fondatrice (laura@newlift.ai).
+
+**Réponses négatives des 10-16/12/2026** : AKEROS (déjà un alternant, Christine Carlier), IMCI Formation (pas d'alternance), Ciril Group (pas d'offre d'alternance 2027, Noémie Larue RH).
+
+**Trop petites structures / association (Pas de service)** : La Cave à Films, Éditions Azimut (Pierre M-P), Newlift/Shift AI, Grimoire et Potion (association, Mathilde Combot présidente).
+
+**Piste** : Nalu Animation — fiche candidat conservée environ 5 mois (accusé du 11/12/2026), recontacter vers avril 2027 si opportunité.
