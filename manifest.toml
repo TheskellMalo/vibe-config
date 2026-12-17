@@ -104,6 +104,13 @@ moj = 1
 profile = "all"
 
 [[hook]]
+name = "superpowers-activation.sh"
+ph_pre = 2
+ph_post = 0
+moj = 1
+profile = "all"
+
+[[hook]]
 name = "README.md"
 ph_pre = 2
 ph_post = 0

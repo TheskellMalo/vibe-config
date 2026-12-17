@@ -4,6 +4,8 @@
 # le symlink /mnt/c/vibe-hooks n'existe pas ici, le chemin direct convient).
 # MAJ 2026-12-15 : hooks TokenOPT/TokenOPT Trim (scripts purges le 2026-12-14, commit edb4965)
 # retires ; ajoutes ConfigGuard + SkillActivation, alignes sur la variante WSL.
+# MAJ 2026-12-17 : ajout SuperpowersActivation (equivalence Vibe du hook SessionStart
+# de obra/superpowers @ 522986d : injecte using-superpowers-vibe a chaque tour de session).
 
 [[hooks]]
 name = "ConfigGuard"
@@ -18,3 +20,10 @@ type = "pre_agent"
 command = 'bash "$HOME/.vibe/hooks/skill-activation.sh"'
 timeout = 10.0
 description = "Equivalence Vibe des hooks d'activation de skills des repos d'origine (ex. caveman-mode-tracker.js de JuliusBrussee/caveman) : detecte les declencheurs dans le prompt utilisateur et injecte le SKILL.md de la skill *-vibe concernee en additional_context (persiste toute la session ; etat dans hooks/.state/<session_id>.json). Declencheurs : caveman-vibe, algorithmic-art-vibe, canvas-design-vibe, brand-guidelines-vibe, frontend-design-vibe. Fail open. Logique : hooks/tools/skill_activation.py. Ajoute 2026-12-15."
+
+[[hooks]]
+name = "SuperpowersActivation"
+type = "pre_agent"
+command = 'bash "$HOME/.vibe/hooks/superpowers-activation.sh"'
+timeout = 10.0
+description = "Equivalence Vibe du hook SessionStart de obra/superpowers @ 522986d (hooks/session-start, matcher startup|clear|compact) : injecte le SKILL.md de using-superpowers-vibe en additional_context a chaque tour de session pour que la regle 'charge une skill avant toute action' reste active. Etat dans hooks/.state/superpowers_<session_id>.json. Fail open. Logique : hooks/tools/superpowers_activation.py. Ajoute 2026-12-17."

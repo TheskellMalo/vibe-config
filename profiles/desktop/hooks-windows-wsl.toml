@@ -18,3 +18,10 @@ type = "pre_agent"
 command = 'bash /mnt/c/vibe-hooks/skill-activation.sh'
 timeout = 10.0
 description = "Equivalence Vibe des hooks d'activation de skills des repos d'origine (ex. caveman-mode-tracker.js de JuliusBrussee/caveman dans Claude Code) : detecte les declencheurs dans le prompt utilisateur et injecte le SKILL.md de la skill *-vibe concernee en additional_context (persiste toute la session ; etat dans hooks/.state/<session_id>.json). Declencheurs: caveman-vibe, algorithmic-art-vibe, canvas-design-vibe, brand-guidelines-vibe, frontend-design-vibe. Fail open. Logique : hooks/tools/skill_activation.py. Prend effet a la prochaine session."
+
+[[hooks]]
+name = "SuperpowersActivation"
+type = "pre_agent"
+command = 'bash /mnt/c/vibe-hooks/superpowers-activation.sh'
+timeout = 10.0
+description = "Equivalence Vibe du hook SessionStart de obra/superpowers @ 522986d : injecte using-superpowers-vibe en additional_context a chaque tour de session (regle 'charge une skill avant toute action' toujours active). Etat dans hooks/.state/superpowers_<session_id>.json. Fail open. Logique : hooks/tools/superpowers_activation.py. Ajoute 2026-12-17. Prend effet a la prochaine session."
