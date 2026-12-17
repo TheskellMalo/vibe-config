@@ -47,7 +47,7 @@ Campagne d'emails de candidature, générique pour **tout métier**. La procédu
 | Fichier | Contenu |
 |---|---|
 | `01-liste-entreprises.md` | Procédure : extraction d'une source, nature de la structure, choix de l'email, plan de campagne |
-| `02-suivi-google-sheet.md` | Procédure : structure du suivi, méthode « feuille fusion », limitation Drive |
+| `02-suivi-google-sheet.md` | Procédure : structure du suivi, mise à jour directe via `update_file` (voie prioritaire), méthode « feuille fusion » en solution de repli |
 | `03-mise-a-jour.md` | Procédure : point post-campagne (bounces, refus, nouveaux emails, fusion MAJ) |
 | `metiers/<métier>/PROFIL.md` | Constantes du métier : candidature, classification, IDs, campagne de référence |
 | `metiers/<métier>/templates-emails.md` | Modèles d'emails validés du métier |
@@ -72,6 +72,16 @@ Campagne d'emails de candidature, générique pour **tout métier**. La procédu
 - **Campagne précédente** : ignorer les envois passés (re-cibler toute la liste) seulement si Arnaud le demande ; sinon, mettre à jour uniquement les lignes existantes.
 - **Connecteurs (règle Arnaud du 19/11/2026)** : Drive et Gmail **uniquement via les connecteurs directs** (`google_drive_mcp` pour le Drive, `gmail` pour les envois). **Ne jamais passer par Zernio** pour accéder au Drive, ni pour tenter d'y lire ou d'y écrire quoi que ce soit.
 - **Tableaux de bord HTML** (préférence Arnaud du 17/11/2026, valable pour toutes les futures générations HTML) : **aucun élément `<footer>`**, aucune trace de génération (HTML ou PDF, source, fusion MAJ, dates, refus intégrés) ; rien ne doit apparaître en bas de page. Livrer uniquement le fichier demandé, sans fichier dérivé ni explication superflue.
+- **Messages de progression** (règle du 17/12/2026) : pendant les exécutions longues (constitution de liste, recensement, envoi par lots), **un seul message par jalon** (vague, étape majeure), jamais par micro-lot ; le rapport final ne re-résume pas les jalons déjà annoncés.
+
+## 🪤 Pièges techniques Vibe (observés le 03/12/2026)
+
+- **Limite mémoire `run_typescript` : ~16 Mo** (~12-15 appels outil par programme). Les PJ en base64 (CV ~167 Ko) comptent lourd : **lots de 10-12 envois maximum** par exécution.
+- **Cache de rejeu des appels outil** : un appel aux arguments identiques à un appel déjà enregistré n'est **pas ré-exécuté**. Ne jamais re-soumettre le même envoi avec les mêmes arguments ; après un échec mémoire, un nouveau programme reprend **après** les index déjà partis.
+- **PJ** : `download_file_content` sauvegarde dans `/home/user/tool-results/` (persistant pendant la conversation) ; lire en base64 via `tools.file_system.bash` (`base64 -w 0 <fichier>`), contrôler `was_truncated` et la longueur attendue.
+- **Recherche Gmail indexée avec du retard** : ne pas conclure à un échec d'envoi sur une recherche faite dans la foulée.
+- **Copie serveur → PC Arnaud** : un `cp` seul (sans chaînage) vers `/local-mount/`, qui déclenche une demande d'approbation ; sortie bash > 100 Ko sauvegardée dans `/home/user/tool-results/`.
+- **Test précoce** (règle du 17/12/2026) : vérifier la capacité réelle d'un outil par un test direct avant de construire un contournement ; si le test contredit la documentation, corriger la documentation tout de suite.
 
 ## ➕ Ajouter un nouveau métier
 

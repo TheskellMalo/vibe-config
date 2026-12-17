@@ -15,15 +15,17 @@ En-tête (⚠️ la colonne « Numéro » contient un **espace final**) :
 
 **Règle d'Arnaud (19/11/2026) : ne jamais passer par Zernio pour le Drive.** Tout accès Drive (recherche, lecture, copie, écriture) se fait via le connecteur direct `google_drive_mcp` ; tout envoi d'email via `gmail`. Ne pas tenter de lire, chercher ou écrire sur le Drive via Zernio, même pour gagner du temps.
 
-## 🔒 Limitation technique majeure
+## 🔒 Capacités réelles du connecteur Drive (vérifiées le 03/12/2026)
 
-`google_drive_mcp` est en **lecture seule sur les fichiers existants** (search, read, download, metadata, permissions, create, copy, list — **aucun update**). Conséquences :
+**`google_drive_mcp.update_file` fonctionne sur la feuille de suivi d'Arnaud** (découverte du 03/12/2026 : mise à jour directe réussie, 263 lignes modifiées en une passe). L'ancienne documentation « lecture seule, aucun update » est **périmée** : ne pas la recopier, ne pas bâtir de contournement sans avoir testé `update_file` d'abord.
 
-- **Impossible** d'ajouter/modifier des lignes directement dans la feuille de suivi.
-- **Impossible** de supprimer ou renommer un fichier Drive.
+- **Voie prioritaire** : `update_file` avec `text/csv` remplace tout le contenu de la feuille (une seule feuille, sans formules). Reconstruire le CSV fusionné en mémoire (étapes 1-2 ci-dessous), puis mettre à jour la feuille principale **directement**, sans fichier intermédiaire.
+- **Toujours impossibles** : supprimer ou renommer un fichier Drive.
 - Les fichiers supprimés restent **lisibles depuis la corbeille via leur ID**.
 
-## 🧩 Méthode « feuille fusion » (validée)
+## 🧩 Méthode « feuille fusion » (solution de repli)
+
+À utiliser uniquement si `update_file` échoue, ou si Arnaud préfère contrôler visuellement avant intégration. Elle crée un fichier Drive à nettoyer ensuite : anti-redondance, ne pas en empiler plusieurs.
 
 1. Relire la feuille principale (`read_file_content`), parser le CSV (champs quotés, parser à états).
 2. **Fusionner** : lignes existantes conservées + entreprises déjà suivies **mises à jour** (pas dupliquées) + nouvelles lignes ajoutées.
@@ -44,4 +46,3 @@ En-tête (⚠️ la colonne « Numéro » contient un **espace final**) :
 - **Restaurer un fichier supprimé** : la corbeille Drive reste lisible par ID → `copy_file` (avec `title` et `parent_id`) recrée une copie saine en un appel.
 - **Un seul fichier fusion, vérifié avant livraison** : compter les lignes, contrôler l'en-tête (pas de doublon d'en-tête), relire la première/dernière ligne. Ne jamais livrer une fusion non relue.
 - **Pas d'éditeur de masse côté Drive** : pour un remplacement de texte en masse dans le suivi, la solution est `Ctrl+H` dans Google Sheets (à indiquer à Arnaud avec les chaînes exactes).
-
