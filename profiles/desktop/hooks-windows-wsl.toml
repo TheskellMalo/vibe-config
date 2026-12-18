@@ -24,4 +24,4 @@ name = "SuperpowersActivation"
 type = "pre_agent"
 command = 'bash /mnt/c/vibe-hooks/superpowers-activation.sh'
 timeout = 10.0
-description = "Equivalence Vibe du hook SessionStart de obra/superpowers @ 522986d : injecte using-superpowers-vibe en additional_context a chaque tour de session (regle 'charge une skill avant toute action' toujours active). Etat dans hooks/.state/superpowers_<session_id>.json. Fail open. Logique : hooks/tools/superpowers_activation.py. Ajoute 2026-12-17. Prend effet a la prochaine session."
+description = "Equivalence Vibe du hook SessionStart de obra/superpowers @ 522986d : injecte using-superpowers-vibe en additional_context une seule fois par session (pas de réinjection après compaction). Etat dans hooks/.state/superpowers_<session_id>.json. Fail open. Logique : hooks/tools/superpowers_activation.py. Ajoute 2026-12-17, correction 2026-12-18. Prend effet a la prochaine session."

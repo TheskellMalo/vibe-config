@@ -15,10 +15,12 @@ Le repo utilise un hook `SessionStart` (matcher: `startup|clear|compact`) défin
 
 | Mécanisme original | Équivalence Vibe |
 |---|---|
-| Hook `SessionStart` (startup/clear/compact) injectant `using-superpowers` | Hook `pre_agent` **`SuperpowersActivation`** (`hooks/superpowers-activation.sh` + `hooks/tools/superpowers_activation.py`) qui injecte `using-superpowers-vibe` en `additional_context` à chaque tour de session |
+| Hook `SessionStart` (startup/clear/compact) injectant `using-superpowers` | Hook `pre_agent` **`SuperpowersActivation`** (`hooks/superpowers-activation.sh` + `hooks/tools/superpowers_activation.py`) qui injecte `using-superpowers-vibe` en `additional_context` une seule fois par session ; limite : pas de réinjection après compaction |
 | `hooks/hooks.json` (config JSON des hooks) | `hooks.toml` / `hooks-linux.toml` (blocs `[[hooks]]`) |
 | `hooks/run-hook.cmd` (runner Windows) | Non nécessaire — Vibe appelle directement le script shell |
 | Plugin manifests (`.claude-plugin/`, `.opencode/`, `.hermes-plugin/`, `.pi/`) | Non applicables — Vibe a son propre système de skills |
+
+**Limite connue (correction du 2026-12-18)** : `session_id` ne change pas lors d'une compaction et le payload `pre_agent` ne contient aucun marqueur fiable de compaction. La skill n'est donc pas réinjectée après `/compact` ou une compaction automatique. `/clear` crée une nouvelle session et réactive l'injection.
 
 ## Règle principale de superpowers (using-superpowers)
 

@@ -6,9 +6,8 @@
 # toujours le système de skills et l'applique systématiquement.
 #
 # Dans Vibe : ce hook pre_agent injecte le SKILL.md de using-superpowers-vibe
-# en additional_context à chaque nouveau tour de session (pas seulement au
-# premier), pour que la règle « charge une skill avant toute action » reste
-# active tout au long de la session. L'injection est idempotente par session.
+# en additional_context une seule fois par session, y compris avec un état créé
+# par une version antérieure. Limite : pas de réinjection après compaction.
 #
 # Fail open : toute erreur -> exit 0 sans aucune sortie.
 import json
@@ -23,7 +22,7 @@ STATE_DIR = os.path.join(HOOKS, ".state")
 
 SUPERPOWERS_SKILL = "using-superpowers-vibe"
 
-# Marqueur pour éviter la double injection dans le même tour
+# Marqueur pour identifier l'unique injection par session
 MARKER = "[SuperpowersActivation]"
 
 
@@ -77,16 +76,12 @@ def main():
     state = load_state(session_id)
     injected = state.get("injected_turns", [])
 
-    # Injecte à chaque tour (pas seulement au premier) pour maintenir la règle
-    # active, mais évite la double injection dans le même tour
-    if turn_id in injected:
+    # Injecte une seule fois par session. Un état non vide, même ancien, bloque
+    # la réinjection ; la compaction ne fournit pas de signal de réactivation.
+    if injected:
         return
 
-    # Limite le state à 100 entrées pour ne pas grossir indéfiniment
-    if len(injected) > 100:
-        injected = injected[-50:]
-    injected.append(turn_id)
-    state["injected_turns"] = injected
+    state["injected_turns"] = [turn_id]
     save_state(session_id, state)
 
     emit("%s Rappel système (équivalent Vibe du hook SessionStart de obra/superpowers) : "
