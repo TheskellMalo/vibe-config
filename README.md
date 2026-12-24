@@ -46,6 +46,7 @@ vibe-config/
 │   └── desktop/             # hooks-windows-wsl.toml + ui_startup_config.json
 ├── scripts/                 # import / sync / verify (.ps1 PowerShell 5.1, .sh bash) + mock-llm.py (CI)
 ├── skills/                  # skills Vibe : candidature-automation, notion-conventions (maison) + conversions -vibe + harness-vibe-adaptation
+├── agents/                  # subagents Vibe (audit repo externe, scan composition skills) — déployés dans ~/.vibe/agents/
 ├── knowledge/               # topics knowledge (préférences, specs, références)
 ├── trusted_folders.toml     # dossiers de confiance Vibe (trusted / untrusted)
 ├── AGENTS.md                # instructions permanentes (style de réponse, méthode, suivi repos)
@@ -58,6 +59,15 @@ vibe-config/
 - **`notion-conventions`** (maison) : 5 règles de style Notion obligatoires (red_bg, green_bg, layout deux-lignes, titres non numérotés, full-width).
 - **`harness-vibe-adaptation`** : pipeline de conversion de repos d'agents IA vers Vibe (v2.2) — modèle des 7 composants harness, conventions Vibe spécifiques, méthodologie de diagnostic, pipeline 5 phases avec 4 gates, routage, mapping. Références dans `reference/` (registre, handoff).
 - **Conversions `*-vibe`** : skills adaptées depuis des repos externes (mattpocock/skills, obra/superpowers, anthropics/skills, JuliusBrussee/caveman…) ; suffixe `-vibe` + mention de la source/SHA.
+
+### Subagents (agents/)
+
+Subagents read-only délégables par le modèle (description = trigger, listée au démarrage de session) :
+
+- **`audit`** : inventaire + audit sécurité d'un repo externe avant conversion (Phase 0/1 de `harness-vibe-adaptation`) — double lecture, scan anti-injection, licence, quarantaine. Outils : `read_file`, `grep`, `skill`.
+- **`skills-scan`** : audit de composition des `skills/*/SKILL.md` (frontmatter, name/description, triggers, YAML, suffixe `-vibe`). Outils : `read_file`, `grep`.
+
+Limites : outils built-in uniquement (pas de MCP/connecteurs), retour texte seulement, héritent des hooks de la session.
 
 ### Knowledge
 

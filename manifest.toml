@@ -131,6 +131,10 @@ path = "skills"
 profile = "all"
 
 [[dir]]
+path = "agents"
+profile = "all"
+
+[[dir]]
 path = "hooks/tools"
 profile = "all"
 

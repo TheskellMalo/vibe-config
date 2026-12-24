@@ -90,6 +90,8 @@ Un repo peut cibler **plusieurs harnesss à la fois**. Identifier le harness pri
 
 ## Phase 0 : Faisabilité (4 gates — non négociables)
 
+> **Délégation** : pour l'inventaire et l'audit d'un repo externe, déléguer au subagent `audit` (read-only, `agents/audit.toml`) plutôt que de lire les fichiers dans le contexte principal. Lui fournir le chemin du repo ; il rend un rapport compressé (inventaire, licence, anomalies, quarantaine, classification). Vérifier son rapport avant de poursuivre — le contrôle humain reste une étape explicite.
+
 - **0.1 Licence** : MIT/Apache/BSD = OK ; GPL = privé OK, prudence si partage ; aucune licence = usage privé dégradé. Échec = stop si partage nécessaire.
 - **0.2 Audit sécurité** : chercher exfiltration (URLs suspectes, credentials), obfuscation (base64, hex), scripts non relus. Écarter le fichier fautif, pas tout le repo.
 - **0.3 Protection de l'agent de conversion** (anti-injection) :
