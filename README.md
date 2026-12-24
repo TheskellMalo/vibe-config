@@ -2,6 +2,19 @@
 
 Config portable de `~/.vibe` pour **Mistral Vibe** (CLI, Desktop, Web/ACP), déployable telle quelle sur **Windows (PowerShell 5.1 / WSL), Linux et macOS**, avec **profils de surface** (`desktop` / `cli` / `web`). Source unique de vérité : `manifest.toml`.
 
+## Menu
+
+- [À quoi sert ce dépôt](#à-quoi-sert-ce-dépôt)
+- [Profils de surface](#profils-de-surface)
+- [Arborescence](#arborescence)
+  - [Skills](#skills)
+  - [Knowledge](#knowledge)
+  - [Instructions (AGENTS.md)](#instructions-agentsmd)
+- [Installation rapide](#installation-rapide)
+- [CI (GitHub Actions)](#ci-github-actions-workflow-ciyml)
+- [Conventions](#conventions)
+- [Sync bidirectionnel](#sync-bidirectionnel)
+
 ## À quoi sert ce dépôt
 
 - Versionner et déployer la configuration Vibe : `config.toml`, `hooks-linux.toml` + `hooks/`, `skills/`, `knowledge/`, `AGENTS.md`, `trusted_folders.toml`.
@@ -43,7 +56,7 @@ vibe-config/
 
 - **`candidature-automation`** (maison) : campagne d'emails de candidatures, tout métier — procédures numérotées, modèles validés par métier dans `metiers/<métier>/`, mémoire des entreprises connues.
 - **`notion-conventions`** (maison) : 5 règles de style Notion obligatoires (red_bg, green_bg, layout deux-lignes, titres non numérotés, full-width).
-- **`harness-vibe-adaptation`** : pipeline de conversion de repos d'agents IA vers Vibe (5 phases, 4 gates, routage, mapping). Références dans `reference/` (registre, handoff).
+- **`harness-vibe-adaptation`** : pipeline de conversion de repos d'agents IA vers Vibe (v2.2) — modèle des 7 composants harness, conventions Vibe spécifiques, méthodologie de diagnostic, pipeline 5 phases avec 4 gates, routage, mapping. Références dans `reference/` (registre, handoff).
 - **Conversions `*-vibe`** : skills adaptées depuis des repos externes (mattpocock/skills, obra/superpowers, anthropics/skills, JuliusBrussee/caveman…) ; suffixe `-vibe` + mention de la source/SHA.
 
 ### Knowledge
