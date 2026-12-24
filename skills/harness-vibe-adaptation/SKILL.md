@@ -4,15 +4,63 @@ description: >
   Use when the user wants to convert, adapt, or port an external AI agent repo
   (Claude Code, Cursor, Codex, Windsurf, Aider...) to Mistral Vibe — or mentions
   "conversion", "adapter un repo", "porter vers Vibe", "greffer", "harness source",
-  "delta upstream", "nouveau repo de skills à convertir". Pipeline en 5 phases :
-  faisabilité (4 gates), classification, routage, conversion, validation, maintenance.
+  "delta upstream", "nouveau repo de skills à convertir", "auditer le harness",
+  "diagnostic harness", "restructurer la config Vibe", "composants du harness".
+  Pipeline en 5 phases : faisabilité (4 gates), classification, routage, conversion,
+  validation, maintenance. Inclut le modèle des composants harness et les conventions Vibe.
 ---
 
-# Adaptation harness → Vibe (pipeline v2.1)
+# Adaptation harness → Vibe (pipeline v2.2)
 
 > **Terminologie** : « demande de fusion » (merge request) = pull request GitHub. Routage : branche `vibe/...` + PR à merger dans `main`, jamais de push direct sur `main`.
 
 Méthode validée avec Arnaud le 2026-12-14 sur le cas Claude, généralisée à tout harness d'agent. Re-valider le mapping → Vibe tous les 6 mois. Re-valider la liste des harnesss sources : les formats évoluent vite.
+
+## Modèle des composants d'un harness
+
+Tout harness d'agent IA se décompose en composants distincts. Ce modèle sert à la fois pour **auditer** un harness existant et pour **convertir** un repo externe.
+
+| Composant | Rôle | Chargement | Équivalent Vibe |
+|---|---|---|---|
+| **Instructions** | Éducation permanente, règles comportementales | Toujours dans le contexte, payée à chaque tour | `~/.vibe/AGENTS.md` (user-level) + AGENTS.md projet (closest wins) |
+| **Skills** | Gestes appris, procédures réutilisables | À la demande, quand la description matche | `~/.vibe/skills/<nom>/SKILL.md` (frontmatter name + description) |
+| **Hooks** | Réflexes mécaniques, déterministes | À des événements précis du cycle de vie | `~/.vibe/hooks.toml` (pre_tool, post_tool, pre_agent, pre_llm, post_llm, post_agent, session_start, session_end) |
+| **Subagents** | Organes autonomes, contexte séparé | Délégués par l'agent principal | `~/.vibe/agents/*.toml` avec `agent_type = "subagent"` |
+| **Connecteurs** | Circulation vers l'extérieur | Config plateforme | Connecteurs natifs ou MCP custom |
+| **Knowledge** | Mémoire long terme, référence | Consulté quand le dossier est pertinent (non-déterministe) | `~/.vibe/knowledge/<topic>/KNOWLEDGE.md` |
+| **Config** | Réglages du harness (modèles, outils, permissions) | Lu au démarrage | `~/.vibe/config.toml` |
+
+### Critères de décision : où mettre quoi ?
+
+| Besoin | Destination | Raison |
+|---|---|---|
+| Règle comportementale permanente (« réponds en français », « silence par défaut ») | **Instructions** (AGENTS.md) | Doit s'appliquer à chaque tour, pas de consultation à la demande |
+| Procédure réutilisable avec étapes (« convertir un repo », « diagnostiquer un bug ») | **Skill** (SKILL.md) | Marche à suivre exécutée à la demande, description = trigger |
+| Faits, specs, références (« spec Agent Skills », « glossaire ») | **Knowledge** (KNOWLEDGE.md) | Consulté quand pertinent, pas exécuté |
+| Action qui DOIT arriver mécaniquement (« bloquer push --force ») | **Hook** (pre_tool/pre_agent) | Déterministe, pas probabiliste |
+| Travail lourd en contexte séparé (« explorer un gros codebase ») | **Subagent** | Préserve le contexte principal |
+
+### Conventions Vibe spécifiques (vérifiées sur docs.mistral.ai)
+
+- **AGENTS.md** : user-level `~/.vibe/AGENTS.md` s'applique à tous les projets ; project-level le plus proche du cwd gagne ; sous-dossiers découverts paresseusement à la lecture de fichiers.
+- **Skills** : frontmatter YAML avec `name` + `description` (max 1024 car.). La description EST le mécanisme de déclenchement — elle doit contenir des triggers explicites (« Use when... », « quand l'utilisateur... »). Champs optionnels : `user-invocable`, `disable-model-invocation`, `allowed-tools`.
+- **Hooks** : déclarés dans `hooks.toml` (user-level `~/.vibe/hooks.toml`, project-level `./.vibe/hooks.toml`, managed en priorité). Types : `pre_tool`, `post_tool`, `pre_agent`, `pre_llm`, `post_llm`, `post_agent`, `notification`, `session_start`, `session_end`. Le hook reçoit un payload JSON sur stdin et peut renvoyer `{"decision": "block", "reason": "..."}`.
+- **Subagents** : fichiers `.toml` dans `~/.vibe/agents/` avec `agent_type = "subagent"` (délégation uniquement) ou `"agent"` (user-facing). Champs : `display_name`, `description`, `active_model`, `disabled_tools`, `instructions`.
+- **Plugins** : format Agent Plugins 1.0 avec `plugin.json` + répertoire `ai.mistral.vibe/` pour les composants Vibe (hooks, knowledge, subagents, libraries, connectors).
+- **Knowledge** : dossiers avec `KNOWLEDGE.md` (frontmatter name + description). Vibe liste le dossier dans le contexte de l'agent ; l'agent lit le KNOWLEDGE.md quand pertinent. Retrieval non-déterministe.
+- **Hooks pre_agent en headless** : ne tournent PAS en `vibe -p`. Pour tester en CI, appeler le hook directement avec un payload JSON sur stdin.
+- **hooks.toml** : rechargé à la prochaine session uniquement (pas à chaud).
+
+### Méthodologie de diagnostic d'un harness existant
+
+Quand on audite un harness Vibe existant :
+
+1. **Inventorier** chaque composant : skills (frontmatter valide ? description avec triggers ?), instructions (contradictions ?), hooks (types couverts ? scripts exécutables ?), subagents (définis ?), knowledge (pertinent ou devrait être skill/instruction ?), config (cruft ?).
+2. **Classifier** chaque élément selon les critères de décision ci-dessus.
+3. **Détecter les anomalies** : contradictions entre instructions, skills sans triggers, knowledge qui devrait être des instructions, hooks manquants pour des garde-fous critiques, cruft dans la config.
+4. **Recommandations** : déplacer, fusionner, créer, supprimer selon le modèle.
+
+## Pipeline de conversion (repo externe → Vibe)
 
 ## Fichiers de référence
 
@@ -125,6 +173,11 @@ Un repo peut cibler **plusieurs harnesss à la fois**. Identifier le harness pri
 - **2026-12-15 — Mojibake cp1252** : édition PS 5.1 `Get-Content|Out-File` double-encode les accents. **Règle** : utiliser l'outil `edit` ou .NET `ReadAllText/WriteAllText` avec `UTF8Encoding($false)`.
 - **Hooks `pre_agent` ne tournent pas en `vibe -p` headless** : pour tester en CI, appeler le hook directement avec un payload JSON sur stdin.
 - **`hooks.toml` rechargé à la prochaine session** uniquement (pas à chaud).
+- **2026-12-24 — Contradiction instructions vs knowledge** : AGENTS.md disait « silence total » tandis que le knowledge `vibe-methode-optimisation` disait « message de progression par jalon ». **Règle** : les règles comportementales permanentes vont dans AGENTS.md (instructions), pas dans le knowledge. Le knowledge est pour la référence consultée à la demande. Résolution : silence par défaut + 1 message par jalon majeur.
+- **2026-12-24 — Knowledge procédural transformé en skill** : le pipeline de conversion était dans un KNOWLEDGE.md (consultation non-déterministe). Transformé en skill avec description à triggers forts pour garantir la sortie du geste. **Règle** : une procédure exécutable = skill, pas knowledge.
+- **2026-12-24 — Cruft dans config.toml** : ~50 commandes PowerShell one-shot accumulées dans `allowlist_extra` (20 KB de debug). **Règle** : auditer régulièrement la config, supprimer les allowlist temporaires.
+- **2026-12-24 — Hook pre_tool manquant** : le skill `git-guardrails-vibe` recommandait un hook de blocage jamais implémenté. **Règle** : un garde-fou critique DOIT être un hook mécanique (pre_tool), pas une recommandation de skill.
+- **2026-12-24 — Cache binaire commité** : `skills-registry-cache/` versionné dans le repo. **Règle** : les caches et fichiers binaires vont dans .gitignore, jamais dans le repo de config.
 
 ## Interdits
 
