@@ -44,7 +44,7 @@ moj = 1
 profile = "all"
 
 [[file]]
-win = "hooks.toml"
+win = "hooks-linux.toml"
 linux = "hooks-linux.toml"
 dest = "hooks.toml"
 tpl = 0
@@ -111,6 +111,13 @@ moj = 1
 profile = "all"
 
 [[hook]]
+name = "git-guardrails.sh"
+ph_pre = 2
+ph_post = 0
+moj = 1
+profile = "all"
+
+[[hook]]
 name = "README.md"
 ph_pre = 2
 ph_post = 0
@@ -121,10 +128,6 @@ profile = "all"
 
 [[dir]]
 path = "skills"
-profile = "all"
-
-[[dir]]
-path = "skills-registry-cache/store"
 profile = "all"
 
 [[dir]]
