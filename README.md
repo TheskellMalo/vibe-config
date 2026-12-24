@@ -4,9 +4,9 @@ Config portable de `~/.vibe` pour **Mistral Vibe** (CLI, Desktop, Web/ACP), dép
 
 ## À quoi sert ce dépôt
 
-- Versionner et déployer la configuration Vibe : `config.toml`, `hooks.toml` + `hooks/`, `skills/`, `knowledge/`, `AGENTS.md`, `trusted_folders.toml`.
+- Versionner et déployer la configuration Vibe : `config.toml`, `hooks-linux.toml` + `hooks/`, `skills/`, `knowledge/`, `AGENTS.md`, `trusted_folders.toml`.
 - Garantir par la CI que la config reste **importable et valide** sur les deux OS ; **si la CI échoue, `main` est automatiquement remis au dernier commit sain** (auto-revert, voir `.github/workflows/ci.yml`).
-- Tracer les adaptations de repos de skills externes (caveman, anthropics/skills…) dans `knowledge/harness-vibe-adaptation/`.
+- Tracer les adaptations de repos de skills externes (caveman, anthropics/skills…) dans la skill `harness-vibe-adaptation`.
 
 ## Profils de surface
 
@@ -27,32 +27,37 @@ vibe-config/
 ├── manifest.toml            # source unique de vérité (fichiers gérés, variantes win/linux, profils de surface)
 ├── config.toml              # variante Windows (templating __USERPROFILE*)
 ├── config-linux.toml        # variante Linux/macOS
-├── hooks.toml               # variante Windows native (sans WSL)
-├── hooks-linux.toml          # variante Linux/macOS
-├── hooks/                   # scripts des hooks (ConfigGuard, SkillActivation) + README
+├── hooks-linux.toml         # déclaration des hooks (variante Linux/macOS + Windows WSL)
+├── hooks/                   # scripts des hooks (ConfigGuard, SkillActivation, SuperpowersActivation, GitGuardrails) + README
 ├── profiles/                # surcouches par profil de surface (desktop / cli / web)
 │   └── desktop/             # hooks-windows-wsl.toml + ui_startup_config.json
 ├── scripts/                 # import / sync / verify (.ps1 PowerShell 5.1, .sh bash) + mock-llm.py (CI)
-├── skills/                  # skills Vibe : candidature-automation (maison) + conversions -vibe
-├── skills-registry-cache/   # cache du registre de skills (binaire)
-├── knowledge/               # topics knowledge (détail ci-dessous)
+├── skills/                  # skills Vibe : candidature-automation, notion-conventions (maison) + conversions -vibe + harness-vibe-adaptation
+├── knowledge/               # topics knowledge (préférences, specs, références)
 ├── trusted_folders.toml     # dossiers de confiance Vibe (trusted / untrusted)
-├── AGENTS.md                # instructions permanentes (style de réponse)
+├── AGENTS.md                # instructions permanentes (style de réponse, méthode, suivi repos)
 └── .github/workflows/ci.yml # CI : 3 jobs + auto-revert
 ```
 
 ### Skills
 
-- **`candidature-automation`** (maison) : campagne d'emails de candidatures, tout métier — procédures numérotées (liste, suivi Google Sheets avec `update_file` prioritaire, point post-campagne), modèles validés par métier dans `metiers/<métier>/`, mémoire des entreprises connues et **pièges techniques Vibe** (limite 16 Mo, cache de rejeu, progression par jalon).
-- **Conversions `*-vibe`** : skills adaptées depuis des repos externes (mattpocock/skills, obra/superpowers, anthropics/skills…) ; suffixe `-vibe` + mention de la source/SHA, conversions tracées dans `knowledge/harness-vibe-adaptation/registre-conversions.md`.
+- **`candidature-automation`** (maison) : campagne d'emails de candidatures, tout métier — procédures numérotées, modèles validés par métier dans `metiers/<métier>/`, mémoire des entreprises connues.
+- **`notion-conventions`** (maison) : 5 règles de style Notion obligatoires (red_bg, green_bg, layout deux-lignes, titres non numérotés, full-width).
+- **`harness-vibe-adaptation`** : pipeline de conversion de repos d'agents IA vers Vibe (5 phases, 4 gates, routage, mapping). Références dans `reference/` (registre, handoff).
+- **Conversions `*-vibe`** : skills adaptées depuis des repos externes (mattpocock/skills, obra/superpowers, anthropics/skills, JuliusBrussee/caveman…) ; suffixe `-vibe` + mention de la source/SHA.
 
 ### Knowledge
 
 | Topic | Contenu |
 |---|---|
-| `harness-vibe-adaptation/` | Méthode d'adaptation des repos d'agents IA vers Vibe (routage fork/branche/recréation, leçons frontmatter YAML + mojibake PS 5.1) + registre des conversions |
 | `preferences/` | Habitudes de travail TheSkell : langue, Notion, livrables HTML, anti-complaisance, règles de modification des skills |
-| `vibe-methode-optimisation/` | Méthode de réponse Vibe, issue de l'analyse des conversations du 15-17/12/2026 : réponse directe en premier, progression par jalon, correctif immédiat après incident, chiffres vérifiés, test précoce des outils |
+| `anthropics-skills-spec/` | Spécification Agent Skills (agentskills.io) + template de création de skills |
+| `mattpocock-skills-model/` | Modèle d'invocation mattpocock (user-invoked vs model-invoked), glossaire, triage labels |
+| `superpowers-references/` | Références et porting guide obra/superpowers |
+
+### Instructions (AGENTS.md)
+
+Instructions permanentes fusionnées : style de réponse (silence par défaut + progression par jalon), réflexes méthode (correctif immédiat, test précoce, chiffres vérifiés), optimisation des tokens, suivi des repos adaptés à Vibe.
 
 ## Installation rapide
 
@@ -68,7 +73,7 @@ bash scripts/import-vibe-config.sh .            # importe dans ~/.vibe (profil v
 bash scripts/verify-import.sh both .             # vérifie le dépôt + ~/.vibe après import
 ```
 
-Après import : lancer Vibe ou `/reload`. Les hooks `pre_agent` actifs sont **ConfigGuard** (validation de la config) et **SkillActivation** (active les skills `*-vibe` sur déclencheurs dans le prompt, ex. « caveman mode »). Note : en `vibe -p` (headless), les hooks `pre_agent` ne tournent pas.
+Après import : lancer Vibe ou `/reload`. Les hooks actifs sont **ConfigGuard** (`pre_agent`, validation config), **SkillActivation** (`pre_agent`, activation skills sur déclencheurs), **SuperpowersActivation** (`pre_agent`, injection using-superpowers), et **GitGuardrails** (`pre_tool`, blocage commandes git dangereuses). Note : en `vibe -p` (headless), les hooks `pre_agent` ne tournent pas.
 
 ## CI (GitHub Actions, workflow `ci.yml`)
 
@@ -86,7 +91,7 @@ Si un job échoue, un **auto-revert** remet `main` au dernier commit sain : le d
 - **Encodage** : UTF-8 **sans BOM**, pas de mojibake cp1252 (scanné en CI).
 - **Fins de ligne** : `*.sh` en **LF** (obligatoire, `.gitattributes`), `*.ps1` en CRLF.
 - **Hooks** : fail open (exit 0 sans sortie en cas d'erreur) ; chemins sans guillemets autour d'espaces sur Windows natif (utiliser le symlink `/mnt/c/vibe-hooks` sous WSL, ou `$HOME` sous Linux).
-- **Skills converties** : suffixe `-vibe` + mention de la source/SHA ; conversions tracées dans `knowledge/harness-vibe-adaptation/registre-conversions.md`.
+- **Skills converties** : suffixe `-vibe` + mention de la source/SHA ; conversions tracées dans `skills/harness-vibe-adaptation/reference/registre-conversions.md`.
 - **Jamais de secrets** dans ce dépôt (`.env`, clés, tokens exclus).
 
 ## Sync bidirectionnel

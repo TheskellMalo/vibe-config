@@ -25,3 +25,11 @@ type = "pre_agent"
 command = 'bash /mnt/c/vibe-hooks/superpowers-activation.sh'
 timeout = 10.0
 description = "Equivalence Vibe du hook SessionStart de obra/superpowers @ 522986d : injecte using-superpowers-vibe en additional_context une seule fois par session (pas de réinjection après compaction). Etat dans hooks/.state/superpowers_<session_id>.json. Fail open. Logique : hooks/tools/superpowers_activation.py. Ajoute 2026-12-17, correction 2026-12-18. Prend effet a la prochaine session."
+
+[[hooks]]
+name = "GitGuardrails"
+type = "pre_tool"
+match = "bash"
+command = 'bash /mnt/c/vibe-hooks/git-guardrails.sh'
+timeout = 5.0
+description = "Reflexe de protection (pre_tool) : bloque les commandes git dangereuses (push --force, reset --hard, clean -f, branch -D, filter-branch...) avant execution. Equivalence Vibe du skill git-guardrails-vibe — un vrai hook mecanique, pas une regle probabiliste. Fail open. Logique : hooks/tools/git_guardrails.py. Ajoute 2026-12-24. Prend effet a la prochaine session."

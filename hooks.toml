@@ -1,5 +1,0 @@
-# User-level hooks for Mistral Vibe — variante Windows native (PowerShell, sans WSL).
-# RETRAITEE le 2026-12-14 : les scripts .ps1 des hooks ont ete retires. Les hooks
-# tokenopt tournent sous bash (WSL) ; sans WSL, bash est absent et aucun hook ne peut
-# tourner. Ce fichier reste (commentaires seulement) pour compatibilite du manifest.toml.
-# Variante active : hooks-windows-wsl.toml.
