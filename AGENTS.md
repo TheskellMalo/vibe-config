@@ -29,7 +29,7 @@ Si une action de l'utilisateur est indispensable pour débloquer le traitement e
 ## Économie de contexte (ajout 2026-12-21)
 
 - Nouveau sujet → nouvelle session ; longue tâche → tours délimités avec un résumé persistant, plutôt qu'un historique unique qui grossit indéfiniment.
-- Avant une lecture ou une commande, limite le résultat à ce qui est nécessaire (`offset`/`limit`, extraction ciblée). Ne ramène pas un PDF, une image, un JSON ou un journal complet dans le contexte principal.
+- Avant une lecture ou une commande, limite le résultat à ce qui est nécessaire (`offset`/`limit`, extraction ciblée) : **borne de ~50 lignes** dans le contexte principal, au-delà filtrer (`head`, `grep` ciblé) ou déléguer. Ne ramène pas un PDF, une image, un JSON ou un journal complet dans le contexte principal.
 - Délègue les lectures longues et recherches indépendantes à un sous-agent avec une consigne de sortie compressée : faits, chemins, chiffres, incertitudes ; pas de copie brute des documents.
 - Les hooks `SkillActivation` et `SuperpowersActivation` injectent désormais un pointeur court : charge la skill demandée avec l'outil natif `skill` avant d'agir, sans recopier son `SKILL.md` dans le message. Si le catalogue de la session ne connaît pas la skill, utilise le repli `read_file` vers le chemin absolu indiqué par le hook. L'activation est unique par session et ne prouve pas le chargement effectif ; après compaction ou refus, charge manuellement la skill ou ouvre une nouvelle session.
 - La méthode chiffrée, les tests et les limites sont dans `~/.vibe/knowledge/context-economie/KNOWLEDGE.md`. Ce pointeur est la référence active même si ce dossier n'apparaît pas dans les `knowledge_folders` natifs.
@@ -54,9 +54,22 @@ Règle de contrôle : à la lecture de ce dépôt, si le dernier contrôle date 
 
 Toute conversion d'un nouveau dépôt GitHub doit être ajoutée à cette table (dépôt source, SHA de référence, skills adaptés, date du contrôle) en même temps qu'au registre.
 
+## Vérification post-sync vibe-config (ajout 2026-12-26)
+
+**Étape longtemps non réalisée — désormais obligatoire après chaque `sync-to-github` :**
+
+Après chaque push sur `vibe-config`, vérifier et corriger les anomalies suivantes avant de considérer la sync terminée :
+
+1. **Fichiers `.bak` commités** : la sync copie les répertoires `hooks/`, `knowledge/`, `skills/`, `agents/` en brut. Tout `.bak*` présent dans `~/.vibe` à ces endroits est commité. Vérification : `git ls-tree -r origin/main --name-only | grep -i "\.bak"` doit être vide. Si des `.bak` sont présents : les retirer du repo (`git rm`), les supprimer de `~/.vibe` à la source, et vérifier que `.gitignore` couvre `*.bak` et `*.bak.*`.
+2. **CRLF dans les blobs** : vérifier `git ls-files --eol | grep "i/crlf"` — ne doit rien retourner (sauf `*.ps1` qui est intentionnellement CRLF). Si des fichiers ont du CRLF dans l'index : `git add --renormalize .` puis commit.
+3. **Working tree propre** : `git status --porcelain` ne doit rien montrer après le push.
+4. **Clone recalé sur le distant** : après un push via API (SHA différent du commit local), faire `git fetch origin && git reset --hard origin/main` pour aligner le clone local.
+
+Cette étape a été omise lors du push du 2026-12-25 (routage des modèles) : 9 fichiers `.bak` commités + 3 fichiers avec CRLF dans les blobs. Corrigé le 2026-12-26.
+
 ## Routage des modèles (ajout 2026-12-25)
 
-Charger le skill `model-router` avant de déléguer du travail à un sous-agent ou de choisir un modèle.
+Charger le skill `model-router` **avant de traiter toute demande, y compris inline** (pas seulement avant de déléguer) : identifier le type de tâche et router chaque phase — lectures et logs volumineux → sous-agent `budget` ou `quick` avec consigne de sortie compressée ; cause racine et synthèse → inline (modèle actif) ou `thinker` ; écriture de code ou de scripts → `coder`.
 Les sous-agents suivants sont configurés dans `~/.vibe/agents/` avec le modèle optimal pour chaque type de tâche
 (benchmarks Artificial Analysis, déc. 2026 — détails dans `~/.vibe/knowledge/model-benchmarks/KNOWLEDGE.md`) :
 
@@ -70,3 +83,7 @@ Les sous-agents suivants sont configurés dans `~/.vibe/agents/` avec le modèle
 | Revue de code, audit sécurité | `reviewer` | deepseek-v4-1-flash-1017 | max |
 
 En l'absence de sous-agent adapté, utiliser le modèle actif (`mistral-5-0-flash`) qui offre le meilleur compromis général.
+
+## Actions root sous Vibe Desktop (ajout 2026-12-26)
+
+`sudo` n'a pas de terminal dans ce harnais et l'authentification par empreinte (fprintd) est capricieuse : utiliser `pkexec sh -c '...'` (fenêtre Polkit, mot de passe de session). Tester le mécanisme d'élévation avant de promettre une action root à l'utilisateur.
