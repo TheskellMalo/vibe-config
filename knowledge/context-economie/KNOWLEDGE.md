@@ -63,3 +63,11 @@ Référence active depuis `~/.vibe/AGENTS.md`. Ne pas y copier de documents pers
 Audit tokens demandé par Arnaud sur une session à 8 sous-agents parallèles (reconstruction intégrale d'un manifeste de 883 Ko + vue HTML). Méthode : mesures exactes en octets (fichiers lus/écrits, artefacts) + estimations tokens étiquetées (ratio ~3,5–4 caractères/token pour du français technique). Enseignements intégrés aux règles 7–10 ci-dessus ; modèle de brief : `brief-multi-agents-modele.md`.
 
 **Limite de mesure documentée** : les logs locaux n'exposent pas l'usage tokens par requête — `~/.vibe/logs/vibe.log` sans lignes d'usage, `get_goal` null hors goal, `~/.vibe/logs/session/unified/` vide, blobs de `logs/session/plugins/blobs/` = corps de skills (pas des journaux API). Pour un audit tokens chiffré exact : créer un goal avec budget token (lu via `get_goal`) ou utiliser l'usage API. En l'état, les audits en octets + ratio caractères/token restent des **estimations étiquetées, pas des mesures** — ne pas les présenter comme des chiffres API.
+
+## Audit de session du 2026-12-26 (diagnostic pavé XPS 9575, session `2c7778ce`)
+
+Leçons qualitatives (pas de mesure tokens — voir « Limite de mesure documentée » ci-dessus) :
+
+- **Routage absent avant traitement** : demande traitée entièrement inline sur le modèle actif, sans `model-router` ni délégation. La phase volume (balayage de 103 boots `journalctl`, sorties de centaines de lignes ramenées dans le contexte principal) aurait dû partir en sous-agent `budget`/`quick` à sortie compressée — la règle existait déjà dans `~/.vibe/AGENTS.md` (« Délègue les lectures longues »). Correctifs appliqués : section « Routage des modèles » élargie à tout traitement, inline compris ; borne de ~50 lignes ajoutée dans « Économie de contexte ».
+- **Élévation root découverte tardivement** : deux échecs (`sudo` sans terminal, authentification fprintd capricieuse) avant le basculement sur `pkexec` (fenêtre Polkit). Correctif appliqué : section « Actions root sous Vibe Desktop » ajoutée dans `~/.vibe/AGENTS.md`.
+- **Conservé** : hypothèse formulée sur preuves (timeline des versions de noyau par boot) puis test décisif à variable unique (cold boot sur noyau 7.3.10) préparé avant tout correctif.
