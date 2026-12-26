@@ -1,4 +1,4 @@
-active_model = "zai-glm-5-3"
+active_model = "mistral-5-0-flash"
 theme = "flexoki"
 applied_migrations = [
     "bash_read_only_defaults_v1",
@@ -8,18 +8,56 @@ enabled_plugins = [
 ]
 voice_mode_enabled = true
 default_approval_policy = "auto-approve"
+pr_auto_fix_new_prs = true
+
+# --- Modèles avec tarification (basée sur artificialanalysis.ai, déc. 2026) ---
 
 [[models]]
-thinking = "high"
-alias = "mistral-medium-3.5"
+alias = "mistral-5-0-nano"
+thinking = "low"
+input_price = 0.15
+output_price = 0.60
+cached_input_price = 0.015
 
 [[models]]
-thinking = "high"
-alias = "mistral-large-4-0"
-
-[[models]]
+alias = "mistral-5-0-flash"
 thinking = "max"
+input_price = 0.50
+output_price = 2.00
+cached_input_price = 0.05
+
+[[models]]
+alias = "mistral-large-4-0"
+thinking = "high"
+input_price = 1.36
+output_price = 4.18
+cached_input_price = 0.136
+supports_images = true
+
+[[models]]
 alias = "zai-glm-5-3"
+thinking = "max"
+input_price = 1.40
+output_price = 4.40
+cached_input_price = 0.14
+
+[[models]]
+alias = "zai-glm-5-3-flash"
+thinking = "low"
+input_price = 0.15
+output_price = 0.50
+cached_input_price = 0.015
+
+[[models]]
+alias = "deepseek-v4-1-flash-1017"
+thinking = "high"
+input_price = 0.18
+output_price = 0.72
+cached_input_price = 0.018
+
+[[models]]
+alias = "mistral-medium-3.5"
+thinking = "high"
 
 [tools.connector_web_search_open_url]
 permission = "always"
@@ -39,3 +77,8 @@ allowlist = [
 
 [tools.write_file]
 permission = "always"
+
+[tools.browser]
+allowlist_extra = [
+    "https://pve.proxmox.com",
+]

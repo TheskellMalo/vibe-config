@@ -4,12 +4,13 @@
 # dans Claude Code, un hook JS + une slash command enclenchent le mode ;
 # dans Vibe, ce hook pre_agent fait la même chose côté prompt utilisateur).
 #
-# Mécanisme : détecte les déclencheurs dans `prompt`, injecte le SKILL.md du
-# skill concerné en hook_specific_output.additional_context (texte ajouté au
-# message, vu par le modèle, conservé pour toute la session). État par session
-# dans hooks/.state/<session_id>.json pour ne réinjecter qu'une fois.
-# Désactivation explicite ("stop caveman", "mode normal"...) -> contexte de retrait.
-# Fail open : toute erreur -> exit 0 sans aucune sortie.
+# Mécanisme : détecte les déclencheurs dans `prompt`, puis injecte un court
+# pointeur en hook_specific_output.additional_context. Le modèle charge le
+# SKILL.md via l'outil natif `skill`, ce qui évite une seconde copie du corps
+# dans le contexte. État par session dans hooks/.state/<session_id>.json pour
+# ne déclencher qu'une fois. Désactivation ("stop caveman", "mode
+# normal"...) -> contexte de retrait. Fail open : toute erreur -> exit 0 sans
+# aucune sortie.
 import json
 import os
 import re
@@ -30,6 +31,8 @@ TRIGGERS = [
     (r"\bposter\b|\baffiche\b|\bcanvas[-\s]?design\b|\bdesign\s+statique\b|\bprint\s+design\b|\bpiece\s+of\s+art\b|\bvisuel\s+statique\b", "canvas-design-vibe"),
     (r"\bbrand[-\s]?guidelines\b|\bcharte\s+graphique\b|\bthe\s?skell\b|\bidentit[eé]\s+visuelle\b|\bcouleurs\s+de\s+marque\b", "brand-guidelines-vibe"),
     (r"\bfrontend[-\s]?design\b|\bdesign\s+d['’]interface\b|\bui\s+design\b|\bdesign\s+ui\b|\bmaquette\b", "frontend-design-vibe"),
+    # Ajout 2026-12-21 : documents fiscaux ou signaux « calcul » + « impôt » dans la même phrase.
+    (r"\bfiches?\s+de\s+paie\b|\bbulletins?\s+de\s+salaire\b|\brelev[eé]s?\s+(?:de\s+situation\s+)?(?:are|france\s+travail)\b|\bfiche\s+d['’]imposition\b|\bcalcul(?:e|er|ons|ez)?\b[^.\n]{0,160}\bimp[oô]t\b|\bnet\s+(?:fiscal|imposable|social)\b|\bcase\s+1ap\b|\bd[eé]claration\s+de\s+revenus?\b|\ballocations?\s+ch[oô]mage\b", "analyse-dossiers-fiscaux"),
 ]
 DEACTIVATE = r"\bstop\s+caveman\b|\bnormal\s+mode\b|\bmode\s+normal\b|\barr[eê]te(?:r)?\s+(?:le\s+)?(?:mode\s+)?caveman\b|\bretour\s+(?:en|au)\s+mode\s+normal\b"
 
@@ -53,12 +56,8 @@ def save_state(session_id, state):
         pass
 
 
-def skill_md(name):
-    try:
-        with open(os.path.join(SKILLS, name, "SKILL.md"), encoding="utf-8") as f:
-            return f.read()
-    except Exception:
-        return None
+def skill_exists(name):
+    return os.path.isfile(os.path.join(SKILLS, name, "SKILL.md"))
 
 
 def emit(context):
@@ -94,15 +93,17 @@ def main():
     for pattern, skill in TRIGGERS:
         if re.search(pattern, low):
             if skill in state.get("activated", []):
-                return  # déjà injecté dans cette session
-            md = skill_md(skill)
-            if not md:
+                return  # déjà activé dans cette session
+            if not skill_exists(skill):
                 return
             state.setdefault("activated", []).append(skill)
             save_state(session_id, state)
-            emit("[SkillActivation] Déclencheur détecté dans le message de l'utilisateur : "
-                 "la skill « %s » est activée pour toute la session (jusqu'à désactivation explicite). "
-                 "Applique intégralement ses instructions ci-dessous.\n\n%s" % (skill, md))
+            fallback = os.path.join(SKILLS, skill, "SKILL.md")
+            emit("[SkillActivation] Skill « %s » requise. Avant toute réponse ou action, "
+                 "appelle l'outil `skill` avec name=\"%s\" et applique intégralement son contenu. "
+                 "Si l'outil natif ne la connaît pas, lis %s avec read_file puis applique-le. "
+                 "Le hook n'injecte pas le corps du SKILL.md : pas de duplication dans le contexte."
+                 % (skill, skill, fallback))
             return
 
 

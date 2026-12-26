@@ -1,6 +1,6 @@
 {
   "schemaVersion": 10,
-  "serverVersion": "3.2.4",
+  "serverVersion": "3.2.9",
   "theme": "flexoki",
   "disableWelcomeBannerAnimation": false,
   "disableSelectionAnimation": false,
@@ -10,8 +10,8 @@
   "fileWatcherForAutocomplete": true,
   "cursorBlink": true,
   "showDangerousDirectoryWarning": true,
-  "activeModel": "GLM 5.3 (Mistral Hosted)[max]",
-  "activeModelDisplayName": "GLM 5.3 (Mistral Hosted)",
+  "activeModel": "Mistral 5 Flash (Preview)[max]",
+  "activeModelDisplayName": "Mistral 5 Flash (Preview)",
   "imagesSupported": true,
   "defaultAgent": "default",
   "agents": [
@@ -500,6 +500,11 @@
       "name": "writing-skills-vibe",
       "description": "Use when creating new skills, editing existing skills, or verifying skills work before deployment - converti pour Vibe depuis obra/superpowers @ 522986d",
       "origin": "user"
+    },
+    {
+      "name": "analyse-dossiers-fiscaux",
+      "description": "Use when analyzing personal tax or administrative documents (fiches de paie, bulletins de salaire, relevés ARE/France Travail, attestations, avis d’imposition) to determine taxable income, calculate an impôt, prepare a déclaration or produce a verified fiscal PDF or a designed HTML fiche with a print/save-as-PDF option. Also use for requests mentioning net fiscal, net imposable, net social, PAS, case 1AP, allocation chômage, fiche d’imposition, régularisation fiscale, mise en page HTML ou téléchargement PDF. The workflow requires local-first privacy, primary sources, explicit uncertainty scenarios, independent arithmetic checks and verification of the final artifact.",
+      "origin": "user"
     }
   ],
   "contextWindow": 400000,
@@ -508,5 +513,5 @@
   "enableSystemTrustStore": true,
   "sharedAppServer": false,
   "sharedAppServerEnforced": false,
-  "cachedAt": 1797549528
+  "cachedAt": 1798200008
 }

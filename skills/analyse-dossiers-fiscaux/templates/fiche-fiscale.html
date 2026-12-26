@@ -1,0 +1,207 @@
+<!doctype html>
+<!--
+Gabarit autonome pour une fiche fiscale ou administrative.
+Remplacer chaque jeton entre doubles accolades par du contenu validé, puis
+supprimer les jetons restants avant livraison. Ne pas ajouter de ressource
+externe : le document doit rester lisible et imprimable hors ligne.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{{TITRE}} — {{ANNEE_IMPOSITION}}</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #5b6472;
+      --accent: #1f5f8b;
+      --accent-dark: #173f5f;
+      --paper: #ffffff;
+      --background: #eef2f6;
+      --soft: #f5f8fb;
+      --line: #d9e1ea;
+      --warning: #fff7e0;
+      --warning-line: #e5c86b;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--background); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    .toolbar {
+      max-width: 210mm;
+      margin: 18px auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: #ffffff;
+      background: var(--ink);
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+    .toolbar span { color: #dce6f0; }
+    .toolbar button {
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 8px;
+      color: #ffffff;
+      background: var(--accent);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toolbar button:hover { background: #2d76a8; }
+    .toolbar button:focus-visible { outline: 3px solid #8bc7ef; outline-offset: 3px; }
+    .page {
+      max-width: 210mm;
+      margin: 0 auto 24px;
+      padding: 15mm 14mm;
+      background: var(--paper);
+      box-shadow: 0 8px 28px rgb(23 32 51 / 10%);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 0 20px;
+      border-top: 6px solid var(--accent);
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; color: var(--accent-dark); font-size: 1.85rem; line-height: 1.15; }
+    h2 {
+      margin: 1.7em 0 0.65em;
+      padding-bottom: 0.3em;
+      color: var(--accent-dark);
+      border-bottom: 2px solid var(--line);
+      font-size: 1.2rem;
+      break-after: avoid;
+    }
+    h3 { margin: 1.2em 0 0.4em; color: var(--accent-dark); break-after: avoid; }
+    p { margin: 0.55em 0; }
+    .lead { max-width: 75ch; color: var(--muted); font-size: 1.05rem; }
+    .meta { display: flex; flex-direction: column; flex: 0 0 auto; gap: 4px; color: var(--muted); font-size: 0.85rem; text-align: right; }
+    .notice {
+      margin: 18px 0;
+      padding: 12px 14px;
+      border-left: 4px solid var(--warning-line);
+      background: var(--warning);
+      break-inside: avoid;
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--soft);
+      break-inside: avoid;
+    }
+    .card.primary { border-left: 4px solid var(--accent); }
+    .card h3 { margin-top: 0; }
+    .amount { display: block; margin: 6px 0; color: var(--accent-dark); font-size: 1.35rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; margin: 10px 0 16px; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--accent-dark); background: var(--soft); font-weight: 800; }
+    tr { break-inside: avoid; }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .sources { padding-left: 1.4em; font-size: 0.88rem; }
+    .sources li { margin: 0.45em 0; overflow-wrap: anywhere; }
+    .footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; }
+    a { color: var(--accent-dark); overflow-wrap: anywhere; }
+
+    @page { size: A4; margin: 12mm; }
+    @media print {
+      html, body { background: #ffffff; }
+      .no-print { display: none !important; }
+      .page { max-width: none; margin: 0; padding: 0; box-shadow: none; }
+      .header { padding-top: 0; }
+      .card, .notice, tr { break-inside: avoid; }
+      h2, h3 { break-after: avoid; }
+      a { color: inherit; text-decoration: none; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+    @media (max-width: 700px) {
+      .toolbar { align-items: stretch; flex-direction: column; margin: 10px; }
+      .page { margin: 0 10px 16px; padding: 24px 18px; }
+      .header { display: block; }
+      .meta { margin-top: 12px; text-align: left; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print" role="region" aria-label="Export du document">
+    <div>
+      <strong>Version HTML autonome</strong><br>
+      <span>Dans la boîte de dialogue, choisir « Enregistrer au format PDF » pour obtenir le PDF.</span>
+    </div>
+    <button type="button" onclick="window.print()" aria-label="Imprimer ou télécharger le document en PDF">Imprimer / télécharger en PDF</button>
+  </div>
+
+  <main class="page">
+    <header class="header">
+      <div>
+        <p class="eyebrow">{{EYEBROW}}</p>
+        <h1>{{TITRE}}</h1>
+        <p class="lead">{{SOUS_TITRE}}</p>
+      </div>
+      <div class="meta">
+        <span>{{ANNEE_REVENUS}}</span>
+        <span>{{ANNEE_IMPOSITION}}</span>
+        <span>{{PERIMETRE}}</span>
+      </div>
+    </header>
+
+    <div class="notice">{{MENTION_INDICATIVE}}</div>
+
+    <section aria-labelledby="synthese-title">
+      <h2 id="synthese-title">Synthèse</h2>
+      <div class="grid">{{CARTES_SYNTHESE}}</div>
+    </section>
+
+    <section aria-labelledby="montants-title">
+      <h2 id="montants-title">Montants et preuves</h2>
+      <div class="table-wrap">{{TABLEAU_MONTANTS}}</div>
+    </section>
+
+    <section aria-labelledby="calculs-title">
+      <h2 id="calculs-title">Calculs et hypothèses</h2>
+      {{CONTENU_CALCULS}}
+    </section>
+
+    <section aria-labelledby="scenarios-title">
+      <h2 id="scenarios-title">Scénarios et réserves</h2>
+      <div class="grid">{{CONTENU_SCENARIOS}}</div>
+    </section>
+
+    <section aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources primaires</h2>
+      <ol class="sources">{{CONTENU_SOURCES}}</ol>
+    </section>
+
+    <section aria-labelledby="actions-title">
+      <h2 id="actions-title">Actions restantes</h2>
+      {{CONTENU_ACTIONS}}
+    </section>
+
+    <footer class="footer">{{PIED_DE_PAGE}}</footer>
+  </main>
+</body>
+</html>

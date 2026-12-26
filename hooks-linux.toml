@@ -6,33 +6,28 @@
 # retires ; ajoutes ConfigGuard + SkillActivation, alignes sur la variante WSL.
 # MAJ 2026-12-17 : ajout SuperpowersActivation (equivalence Vibe du hook SessionStart
 # de obra/superpowers @ 522986d).
-# MAJ 2026-12-18 : correction — injection unique par session, sans réinjection après compaction.
+# MAJ 2026-12-18 : correction — injection unique par session,
+# sans réinjection après compaction.
+# MAJ 2026-12-21 : SkillActivation couvre aussi analyse-dossiers-fiscaux ;
+# activation par pointeur court avec repli read_file (économie de contexte).
 
 [[hooks]]
 name = "ConfigGuard"
 type = "pre_agent"
 command = 'bash "$HOME/.vibe/hooks/config-guard.sh"'
 timeout = 15.0
-description = "Garde-fou anti-regression (2026-12-14) : valide ~/.vibe/config.toml contre le schema officiel + parse TOML/JSON + regles d'adaptation (CRLF .sh, frontmatter SKILL.md, py_compile). Invalide -> avertissement en additional_context. Fail open. Logique : hooks/tools/config_guard.py."
+description = "Garde-fou anti-regression (2026-12-14) : parse ~/.vibe/config.toml + recupere le schema officiel (validation si jsonschema disponible) + regles d'adaptation (CRLF .sh, frontmatter SKILL.md, py_compile). Invalide -> avertissement en additional_context. Fail open. Logique : hooks/tools/config_guard.py."
 
 [[hooks]]
 name = "SkillActivation"
 type = "pre_agent"
 command = 'bash "$HOME/.vibe/hooks/skill-activation.sh"'
 timeout = 10.0
-description = "Equivalence Vibe des hooks d'activation de skills des repos d'origine (ex. caveman-mode-tracker.js de JuliusBrussee/caveman) : detecte les declencheurs dans le prompt utilisateur et injecte le SKILL.md de la skill *-vibe concernee en additional_context (persiste toute la session ; etat dans hooks/.state/<session_id>.json). Declencheurs : caveman-vibe, algorithmic-art-vibe, canvas-design-vibe, brand-guidelines-vibe, frontend-design-vibe. Fail open. Logique : hooks/tools/skill_activation.py. Ajoute 2026-12-15."
+description = "Activation économe en contexte (2026-12-21) : détecte les déclencheurs et injecte un court pointeur ; chargement via l'outil natif skill, avec repli read_file sur le SKILL.md si le catalogue ne le connaît pas, sans double copie. État unique par session dans hooks/.state/<session_id>.json. Déclencheurs : caveman-vibe, algorithmic-art-vibe, canvas-design-vibe, brand-guidelines-vibe, frontend-design-vibe, analyse-dossiers-fiscaux. Fail open. Logique : hooks/tools/skill_activation.py."
 
 [[hooks]]
 name = "SuperpowersActivation"
 type = "pre_agent"
 command = 'bash "$HOME/.vibe/hooks/superpowers-activation.sh"'
 timeout = 10.0
-description = "Equivalence Vibe du hook SessionStart de obra/superpowers @ 522986d (hooks/session-start, matcher startup|clear|compact) : injecte le SKILL.md de using-superpowers-vibe en additional_context une seule fois par session (pas de réinjection après compaction). Etat dans hooks/.state/superpowers_<session_id>.json. Fail open. Logique : hooks/tools/superpowers_activation.py. Ajoute 2026-12-17, correction 2026-12-18."
-
-[[hooks]]
-name = "GitGuardrails"
-type = "pre_tool"
-match = "bash"
-command = 'bash "$HOME/.vibe/hooks/git-guardrails.sh"'
-timeout = 5.0
-description = "Reflexe de protection (pre_tool) : bloque les commandes git dangereuses (push --force, reset --hard, clean -f, branch -D, filter-branch...) avant execution. Equivalence Vibe du skill git-guardrails-vibe — un vrai hook mecanique, pas une regle probabiliste. Fail open. Logique : hooks/tools/git_guardrails.py. Ajoute 2026-12-24."
+description = "Activation économe en contexte (2026-12-21) : injecte une seule fois par session un pointeur vers using-superpowers-vibe ; chargement via l'outil natif skill avec repli read_file si nécessaire, sans double copie ni réinjection après compaction. État dans hooks/.state/superpowers_<session_id>.json. Fail open. Logique : hooks/tools/superpowers_activation.py. Ajouté 2026-12-17, correction 2026-12-18."

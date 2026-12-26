@@ -1,2 +1,4 @@
-trusted = []
+trusted = [
+    "__USERPROFILE_FWD__/Desktop/Manifeste",
+]
 untrusted = []

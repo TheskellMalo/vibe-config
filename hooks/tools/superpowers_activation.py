@@ -5,9 +5,11 @@
 # de session (matcher: startup|clear|compact), garantissant que l'agent connaît
 # toujours le système de skills et l'applique systématiquement.
 #
-# Dans Vibe : ce hook pre_agent injecte le SKILL.md de using-superpowers-vibe
-# en additional_context une seule fois par session, y compris avec un état créé
-# par une version antérieure. Limite : pas de réinjection après compaction.
+# Dans Vibe : ce hook pre_agent injecte un court pointeur d'activation en
+# additional_context une seule fois par session, y compris avec un état créé
+# par une version antérieure. Le modèle charge le
+# SKILL.md via l'outil natif `skill`, avec repli read_file, sans double copie.
+# Limite : pas de réinjection après compaction.
 #
 # Fail open : toute erreur -> exit 0 sans aucune sortie.
 import json
@@ -45,12 +47,8 @@ def save_state(session_id, state):
         pass
 
 
-def skill_md(name):
-    try:
-        with open(os.path.join(SKILLS, name, "SKILL.md"), encoding="utf-8") as f:
-            return f.read()
-    except Exception:
-        return None
+def skill_exists(name):
+    return os.path.isfile(os.path.join(SKILLS, name, "SKILL.md"))
 
 
 def emit(context):
@@ -69,8 +67,7 @@ def main():
     session_id = payload.get("session_id") or "default"
     turn_id = payload.get("turn_id") or payload.get("message_id") or "0"
 
-    md = skill_md(SUPERPOWERS_SKILL)
-    if not md:
+    if not skill_exists(SUPERPOWERS_SKILL):
         return  # skill absente, fail open
 
     state = load_state(session_id)
@@ -84,11 +81,13 @@ def main():
     state["injected_turns"] = [turn_id]
     save_state(session_id, state)
 
-    emit("%s Rappel système (équivalent Vibe du hook SessionStart de obra/superpowers) : "
-         "la skill « %s » est active pour cette session. Applique sa règle principale : "
-         "charge toute skill pertinente AVANT de répondre ou d'agir, y compris pour les "
-         "questions de clarification. Ne rationalise pas pour esquiver une skill.\n\n%s"
-         % (MARKER, SUPERPOWERS_SKILL, md))
+    fallback = os.path.join(SKILLS, SUPERPOWERS_SKILL, "SKILL.md")
+    emit("%s Rappel système : avant toute réponse ou action, charge les skills pertinentes "
+         "avec l'outil `skill`, y compris pour une question de clarification. Charge maintenant "
+         "« %s » avec name=\"%s\" et applique sa règle principale. Si l'outil natif ne la connaît "
+         "pas, lis %s avec read_file. Ne rationalise pas pour esquiver une skill. Le corps n'est "
+         "pas dupliqué par ce hook."
+         % (MARKER, SUPERPOWERS_SKILL, SUPERPOWERS_SKILL, fallback))
 
 
 if __name__ == "__main__":

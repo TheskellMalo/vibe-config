@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-# ConfigGuard (pre_agent) — garde-fou : valide ~/.vibe contre le schema officiel
-# (`vibe config schema`, cache 1h) + parse TOML/JSON + regles d'adaptation :
+# ConfigGuard (pre_agent) — garde-fou : parse ~/.vibe et récupère le schema officiel
+# (`vibe config schema`, cache 1h) ; validation JSON Schema si jsonschema est disponible,
+# sinon parse TOML/JSON + regles d'adaptation :
 #  - scripts .sh en LF uniquement (CRLF = crash bash)
 #  - skills/*/SKILL.md : frontmatter avec name + description
 #  - hooks/tools/*.py : compilables (py_compile)
@@ -9,6 +10,7 @@ import json
 import os
 import py_compile
 import re
+import shutil
 import sys
 import time
 
@@ -28,6 +30,9 @@ def load_schema():
     win_profile = os.path.dirname(VIBE)  # /mnt/c/Users/<user>
     exe = os.path.join(win_profile, ".local", "bin", "vibe.exe")
     if not os.path.exists(exe):
+        # Linux/macOS : le binaire n'a pas l'extension .exe.
+        exe = shutil.which("vibe") or ""
+    if not exe:
         return None
     try:
         import subprocess

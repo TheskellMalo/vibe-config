@@ -1,0 +1,24 @@
+# Hooks ~/.vibe/hooks — état actuel (2026-12-21)
+
+## Hooks actifs (déclarés dans ~/.vibe/hooks.toml)
+
+- **ConfigGuard** (`pre_agent`) — validation de `~/.vibe/config.toml`.
+- **SkillActivation** (`pre_agent`, ajouté 2026-12-15, étendu 2026-12-21) — détecte les déclencheurs dans le prompt (`caveman mode`, `poster`, `art algorithmique`, `charte graphique`, `design d'interface`, `fiches de paie`, `ARE`, `net imposable`, `case 1AP`, `déclaration de revenus`…) et injecte le `SKILL.md` de la skill concernée en `additional_context` (persiste toute la session, état dans `.state/<session_id>.json`). Désactivation : `stop caveman` / `mode normal`. Couvre `caveman-vibe`, `algorithmic-art-vibe`, `canvas-design-vibe`, `brand-guidelines-vibe`, `frontend-design-vibe` et `analyse-dossiers-fiscaux`.
+
+## Fichiers
+
+- `tools/` — logique Python des hooks (`config_guard.py` pour ConfigGuard, `skill_activation.py` pour SkillActivation).
+
+## Notes
+
+- Vibe appelle les `.sh` via bash ; chemin sans espace grâce au symlink
+  `/mnt/c/vibe-hooks` → `~/.vibe/hooks`. Les `.sh`/`.py` doivent rester en LF
+  (un `.sh` en CRLF refuse de s'exécuter sous bash).
+- Fail open partout : payload invalide → exit 0 sans sortie.
+- Une modification de `hooks.toml` ne prend effet qu'à la **nouvelle session**.
+
+## Extension fiscale du 2026-12-21
+
+- Le déclencheur `analyse-dossiers-fiscaux` vise les documents fiscaux explicites ou les signaux « calcul » + « impôt » dans la même phrase ; il ne s'active ni sur le seul mot « pas », ni sur « calculatrice » sans « impôt ». Validation : 11 prompts positifs, 4 négatifs et injection unique par session.
+- La procédure et son cas fictif sont dans `~/.vibe/skills/analyse-dossiers-fiscaux/` ; les méthodes de recherche sont dans `~/.vibe/knowledge/recherche-documents-sensibles/KNOWLEDGE.md`.
+- Tester le hook avec un payload `pre_agent` fictif via `bash ~/.vibe/hooks/skill-activation.sh`, puis vérifier qu'une session différente ne réutilise pas l'état du test. Ne jamais utiliser de document personnel dans ce test.
