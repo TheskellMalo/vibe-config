@@ -1,0 +1,46 @@
+active_model = "mistral-large-4-0"
+theme = "auto"
+applied_migrations = [
+    "bash_read_only_defaults_v1",
+]
+enabled_plugins = [
+    "vibe-security",
+]
+voice_mode_enabled = true
+
+[models."mistral-medium-3.5"]
+name = "mistral-medium-3.5"
+provider = "mistral"
+alias = "mistral-medium-3.5"
+thinking = "high"
+
+[models."mistral-large-4-0"]
+name = "mistral-large-4-0"
+provider = "mistral"
+alias = "mistral-large-4-0"
+thinking = "high"
+
+[models."zai-glm-5-3"]
+name = "zai-glm-5-3"
+provider = "mistral"
+alias = "zai-glm-5-3"
+thinking = "max"
+
+[tools.connector_web_search_open_url]
+permission = "always"
+
+[tools.connector_web_search_web_search]
+permission = "always"
+
+[tools.read_file]
+allowlist = [
+    "vibe-path:exact:__USERPROFILE_FWD__/.vibe/config.toml",
+]
+
+[tools.edit]
+allowlist = [
+    "vibe-path:exact:__USERPROFILE_FWD__/.vibe/config.toml",
+]
+
+[tools.write_file]
+permission = "always"

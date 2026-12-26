@@ -1,0 +1,51 @@
+name: auto-revert
+
+# Garde-fou main (plan gratuit : pas de branch protection possible, HTTP 403) :
+# si la CI echoue sur un push direct sur main, revert automatique du commit HEAD
+# pour que la synchro Vibe Work / web ne lise jamais un etat casser durablement.
+# Garde-fou anti-boucle : on ne revert pas un commit qui est deja un revert auto.
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  revert:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Revert du commit fautif (sauf si deja un revert auto)
+        run: |
+          if git log -1 --pretty=%s | grep -q '^Revert "'; then
+            echo "::warning::HEAD est deja un revert auto, pas de boucle."
+            exit 0
+          fi
+          # Garde-fou : verifier que le revert ne supprime pas tout (clone superficiel)
+          FILES_BEFORE=$(git ls-tree -r HEAD --name-only | wc -l)
+          PARENT_COUNT=$(git rev-list --count HEAD)
+          if [ "$PARENT_COUNT" -lt 2 ]; then
+            echo "::error::Historique insuffisant (clone superficiel ?), revert annule pour securite."
+            exit 1
+          fi
+          git config user.name "vibe-auto-revert"
+          git config user.email "vibe-auto-revert@users.noreply.github.com"
+          git revert --no-edit HEAD
+          FILES_AFTER=$(git ls-tree -r HEAD --name-only | wc -l)
+          if [ "$FILES_AFTER" -lt $((FILES_BEFORE / 2)) ]; then
+            echo "::error::Le revert supprimerait plus de la moitie des fichiers ($FILES_BEFORE -> $FILES_AFTER), annule."
+            git reset --hard ORIG_HEAD
+            exit 1
+          fi
+          git push origin main
+          echo "::notice::commit HEAD reverté automatiquement (CI en echec sur main)"

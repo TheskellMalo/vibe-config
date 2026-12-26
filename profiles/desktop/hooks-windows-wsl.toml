@@ -1,0 +1,27 @@
+# User-level hooks for Mistral Vibe.
+# Sur ce poste (hote Windows, pas de Git Bash), Vibe spawn les hooks via cmd.exe,
+# qui ne gere pas les guillemets autour d'un chemin contenant un espace
+# ("Arnaud Mallard") -> exit 127, erreur affichee a chaque tour.
+# Fix : chemin SANS espace via le symlink /mnt/c/vibe-hooks -> ~/.vibe/hooks,
+# et commande sans guillemets (valide sous cmd.exe, PowerShell, /bin/sh et bash).
+
+[[hooks]]
+name = "ConfigGuard"
+type = "pre_agent"
+command = 'bash /mnt/c/vibe-hooks/config-guard.sh'
+timeout = 15.0
+description = "Garde-fou anti-regression (ajoute 2026-12-14 apres l'import du depot vibe-config) : parse TOML/JSON de ~/.vibe/config.toml + recupere le schema officiel 'vibe config schema' (cache 1h, validation si jsonschema disponible). Invalide -> avertissement injecte en additional_context. Fail open. Logique : hooks/tools/config_guard.py."
+
+[[hooks]]
+name = "SkillActivation"
+type = "pre_agent"
+command = 'bash /mnt/c/vibe-hooks/skill-activation.sh'
+timeout = 10.0
+description = "Activation économe en contexte (2026-12-21) : détecte les déclencheurs et injecte un court pointeur ; le modèle charge le SKILL.md via l'outil natif skill, avec repli read_file sur le chemin du skill si le catalogue ne le connaît pas. État unique par session. Déclencheurs : caveman-vibe, algorithmic-art-vibe, canvas-design-vibe, brand-guidelines-vibe, frontend-design-vibe, analyse-dossiers-fiscaux. Fail open. Logique : hooks/tools/skill_activation.py. Prend effet à la prochaine session."
+
+[[hooks]]
+name = "SuperpowersActivation"
+type = "pre_agent"
+command = 'bash /mnt/c/vibe-hooks/superpowers-activation.sh'
+timeout = 10.0
+description = "Activation économe en contexte (2026-12-21) : injecte une seule fois par session un pointeur vers using-superpowers-vibe ; chargement via l'outil natif skill, avec repli read_file si nécessaire, sans réinjection après compaction. État dans hooks/.state/superpowers_<session_id>.json. Fail open. Logique : hooks/tools/superpowers_activation.py. Ajouté 2026-12-17, correction 2026-12-18. Prend effet à la prochaine session."
