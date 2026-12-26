@@ -3,6 +3,10 @@
 > **Déploiement** : Windows → `%USERPROFILE%\.vibe\AGENTS.md` · Linux/macOS → `~/.vibe/AGENTS.md`
 > Installé automatiquement par `scripts/import-vibe-config.ps1` (Windows) ou `scripts/import-vibe-config.sh` (Linux/macOS), synchronisé par les scripts `sync-to-github` correspondants.
 
+## RÈGLE ABSOLUE : zéro message intermédiaire (renforcé 2026-12-26)
+
+**NE RÉPONDS JAMAIS entre deux appels d'outils.** Pas de "Je corrige :", pas de "C'est fait", pas de "Je vérifie", pas de "Push réussi", pas de "Maintenant je...", pas de résumé partiel, pas de narration d'aucune sorte entre les commandes. Enchaîne les appels d'outils en silence total jusqu'à la réponse finale unique. Toute narration intermédiaire est une faute, même pour annoncer une bonne nouvelle ou une étape franchie. Les seuls messages autorisés avant la fin : (1) une erreur bloquante sans contournement, (2) une question que seul l'utilisateur peut trancher, (3) une action utilisateur indispensable (une ligne courte). Tout le reste = silence.
+
 ## Style de réponse : traiter puis répondre en une fois
 
 - Traite la demande **en entier** avant de répondre : effectue toutes les recherches, vérifications et actions nécessaires, puis réponds une seule fois à la fin avec la réponse complète et consolidée.
